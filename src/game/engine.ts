@@ -1,14 +1,14 @@
 import {WIDTH,HEIGHT,SPAWN,BIRD,PENCIL,GROVE,PIER,LAND,clamp,distance,slide,nearby,type Vec} from './world';
-export {WIDTH,HEIGHT,BIRD,PENCIL,GROVE,PIER,LAND};export type {Vec};
-export type Scene='jungle'|'chapter'|'water'|'complete';
+import {RIVER_START,DIVE,NEXT_DOCK,WATER_START,BLUE,AQUATIC_GROVE,SHELL,PEARLS,HOME,aquaticStep,closeTo} from './aquatic';
+export {WIDTH,HEIGHT,BIRD,PENCIL,GROVE,PIER,LAND,PEARLS,HOME};export type {Vec};
+export type Scene='jungle'|'chapter'|'river'|'water'|'complete';
 export type Note='sun'|'leaf'|'sky';
 export type Facing='up'|'down'|'left'|'right';
-export type GameEvent='song'|'pencil'|'restore'|'chapter'|'dive'|'pearl'|'finish'|'wrong'|'correct';
-export type State={scene:Scene;player:Vec;velocity:Vec;time:number;notes:Note[];heard:boolean;gate:boolean;hasPencil:boolean;restored:boolean;pearls:number[];journal:string[];message:string;facing:Facing;walking:boolean;events:GameEvent[]};
+export type GameEvent='song'|'pencil'|'restore'|'chapter'|'dive'|'pearl'|'finish'|'wrong'|'correct'|'canoe'|'shell';
+export type State={scene:Scene;player:Vec;velocity:Vec;time:number;notes:Note[];heard:boolean;gate:boolean;hasPencil:boolean;restored:boolean;hasBlue:boolean;reefRestored:boolean;shellFound:boolean;pearls:number[];journal:string[];message:string;facing:Facing;walking:boolean;events:GameEvent[]};
 export const SONG:Note[]=['leaf','sky','sun'];
-export const PEARLS:Vec[]=[{x:105,y:85},{x:268,y:210},{x:385,y:116}];
-export const HOME={x:443,y:64}, STEP=1/60;
-export function initial():State{return {scene:'jungle',player:{...SPAWN},velocity:{x:0,y:0},time:0,notes:[],heard:false,gate:false,hasPencil:false,restored:false,pearls:[],journal:[],message:'Follow the sandy path to the singing bird. Press E or Interact when close.',facing:'down',walking:false,events:[]};}
+export const STEP=1/60;
+export function initial():State{return {scene:'jungle',player:{...SPAWN},velocity:{x:0,y:0},time:0,notes:[],heard:false,gate:false,hasPencil:false,restored:false,hasBlue:false,reefRestored:false,shellFound:false,pearls:[],journal:[],message:'Follow the sandy path to the singing bird. Press E or Interact when close.',facing:'down',walking:false,events:[]};}
 export function move(s:State,input:Vec,dt=STEP):State{
  if(s.scene==='chapter'||s.scene==='complete')return s.events.length?{...s,events:[]}:s;
  dt=Number.isFinite(dt)?clamp(dt,0,.05):0;
@@ -18,12 +18,12 @@ export function move(s:State,input:Vec,dt=STEP):State{
  const player=slide(s.player,{x:x*100*dt,y:y*100*dt},s.restored);
  return {...s,player,time:t,facing,walking:distance(player,s.player)>.001,events:[]};
  }
- const current=8*Math.sin(s.player.y/43+t*.7), decay=Math.pow(.86,dt/STEP);
- const velocity={x:s.velocity.x*decay+(x*78+current)*(1-decay),y:s.velocity.y*decay+y*78*(1-decay)};
- const player={x:clamp(s.player.x+velocity.x*dt,12,468),y:clamp(s.player.y+velocity.y*dt,20,250)};
- const pearls=[...s.pearls];PEARLS.forEach((p,i)=>{if(distance(player,p)<15&&!pearls.includes(i))pearls.push(i);});
+ const {player,velocity}=aquaticStep(s.player,s.velocity,{x,y},dt,t,s.scene,s.reefRestored);
+ const actualFacing:Facing=Math.abs(velocity.x)>Math.abs(velocity.y)?(velocity.x>0?'right':'left'):Math.abs(velocity.y)>8?(velocity.y>0?'down':'up'):facing;
+ if(s.scene==='river')return {...s,player,velocity,time:t,facing:actualFacing,walking:false,events:[]};
+ const pearls=[...s.pearls];PEARLS.forEach((p,i)=>{if(distance(player,p)<18&&!pearls.includes(i))pearls.push(i);});
  const found=pearls.length!==s.pearls.length;
- return {...s,time:t,velocity,player,pearls,facing,walking:distance(player,s.player)>.001,events:found?['pearl']:[],message:found?(pearls.length===3?'All three pearls found! Swim to the glowing arch and interact.':'A pearl of wonder! Keep exploring.'):s.message};
+ return {...s,time:t,velocity,player,pearls,facing:actualFacing,walking:false,events:found?['pearl']:[],message:found?(pearls.length===3?'All three pearls found! Swim to the glowing arch and interact.':'A pearl of wonder! Keep exploring.'):s.message};
 }
 export function interact(s:State):State{
  if(s.scene==='jungle'){
@@ -37,15 +37,34 @@ export function interact(s:State):State{
  }
  return {...s,events:[],message:'Explore the jungle; look for the bird, pencil, faded grove and pier.'};
  }
- if(s.scene==='chapter')return {...s,scene:'water',player:{x:36,y:137},velocity:{x:0,y:0},events:['dive'],message:'Swim in any direction. Find three luminous pearls.'};
- if(s.scene==='water'&&distance(s.player,HOME)<30){
- if(s.pearls.length===3)return {...s,scene:'complete',walking:false,events:['finish'],message:'Every river carries a little piece of home.'};
- return {...s,events:[],message:'The arch needs all three pearls.'};
+ if(s.scene==='chapter')return {...s,scene:'river',player:{...RIVER_START},velocity:{x:0,y:0},facing:'right',events:['canoe'],message:'Paddle downstream to the Emerald Waters dock. Interact to dive.'};
+ if(s.scene==='river'){
+  if(closeTo(s.player,DIVE,36))return {...s,scene:'water',player:{...WATER_START},velocity:{x:0,y:0},facing:'right',events:['dive'],message:'Swim freely. Find the blue pencil, restore the water plants and recover three pearls.'};
+  if(closeTo(s.player,NEXT_DOCK,34)){
+   if(!s.journal.includes('water'))return {...s,events:[],message:'Visit Emerald Waters before continuing down the river.'};
+   return {...s,scene:'complete',walking:false,events:['finish'],message:'Two chapters recovered! The Rain Garden awaits in the next development slice.'};
+  }
+  return {...s,events:[],message:'Follow the river to a marked dock. No time limit.'};
+ }
+ if(s.scene==='water'){
+  if(closeTo(s.player,BLUE,26))return {...s,hasBlue:true,events:s.hasBlue?[]:['pencil'],message:'Blue pencil recovered! Restore the faded water plants farther east.'};
+  if(closeTo(s.player,AQUATIC_GROVE,35))return {...s,events:[],message:s.reefRestored?'The plants are flourishing.':s.hasBlue?'Use the blue pencil (C) to restore the plants and open the passage.':'Find the blue pencil first.'};
+  if(closeTo(s.player,SHELL,28))return {...s,shellFound:true,events:s.shellFound?[]:['shell'],message:'A secret river shell! Listen to its little melody.'};
+  if(closeTo(s.player,HOME,35)){
+   if(s.pearls.length===3&&s.reefRestored)return {...s,scene:'river',player:{x:DIVE.x+55,y:DIVE.y},velocity:{x:0,y:0},facing:'right',journal:s.journal.includes('water')?s.journal:[...s.journal,'water'],events:['chapter'],message:'Emerald Waters restored! Paddle to the next dock, or revisit the dive site.'};
+   return {...s,events:[],message:'The arch needs all three pearls and the restored water plants.'};
+  }
  }
  return {...s,events:[]};
 }
 export function paint(s:State):State{
- if(s.scene!=='jungle')return s;
+ if(s.scene==='water'){
+  if(!s.hasBlue)return {...s,events:[],message:'Find the blue pencil first.'};
+  if(!closeTo(s.player,AQUATIC_GROVE,35))return {...s,events:[],message:'Swim close to the faded water plants.'};
+  if(s.reefRestored)return {...s,events:[],message:'The plants are already restored.'};
+  return {...s,reefRestored:true,events:['restore'],message:'The blue color returns! Swim through the opened passage.'};
+ }
+ if(s.scene!=='jungle')return {...s,events:[]};
  if(!s.hasPencil)return {...s,events:[],message:'Find the green pencil first.'};
  if(nearby(s.player)!=='grove')return {...s,events:[],message:'Move close to the faded grove to restore its color.'};
  if(s.restored)return {...s,events:[],message:'The grove is already glowing.'};

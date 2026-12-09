@@ -28,9 +28,26 @@ test('keyboard journey from title to jungle journal and water',async({page},test
  await walk(page,'x',705);await walk(page,'y',320);await walk(page,'x',880);await page.keyboard.press('e');
  await expect(page.getByRole('heading',{name:'The Singing Jungle is alive again!'})).toBeVisible();
  await page.screenshot({path:testInfo.outputPath('chapter-journal.png')});
- await page.getByRole('button',{name:'Continue to the underwater preview'}).click();
+ await page.getByRole('button',{name:'Continue by canoe'}).click();
+ await expect(page.locator('canvas')).toHaveAttribute('data-scene','river');
+ await page.screenshot({path:testInfo.outputPath('river-canoe.png')});
+ await walk(page,'x',440);await page.keyboard.press('e');
  await expect(page.locator('canvas')).toHaveAttribute('data-scene','water');
- await page.screenshot({path:testInfo.outputPath('underwater-preview.png')});
+ await page.screenshot({path:testInfo.outputPath('underwater-idle.png')});
+ await walk(page,'x',105);await walk(page,'y',85);await expect(page.getByText('A pearl of wonder!',{exact:false})).toBeVisible();
+ await walk(page,'x',215);await page.keyboard.press('e');await expect(page.getByRole('button',{name:'Blue pencil'})).toBeEnabled();
+ await walk(page,'x',415);await walk(page,'y',160);await page.keyboard.press('c');
+ await expect(page.getByText('The blue color returns!',{exact:false})).toBeVisible();
+ await page.screenshot({path:testInfo.outputPath('underwater-restored.png')});
+ await walk(page,'y',250);await walk(page,'x',320);await expect(page.getByText('Pearls 2/3')).toBeVisible();
+ await walk(page,'x',300);await walk(page,'y',290);await page.keyboard.press('e');await expect(page.getByText('A secret river shell!',{exact:false})).toBeVisible();
+ await walk(page,'x',415);await walk(page,'y',160);await walk(page,'x',675);await walk(page,'y',116);await walk(page,'x',795);
+ await expect(page.getByText('Pearls 3/3')).toBeVisible();
+ await walk(page,'x',910);await walk(page,'y',155);await page.keyboard.press('e');
+ await expect(page.locator('canvas')).toHaveAttribute('data-scene','river');
+ await expect(page.getByText('YOUR TRAVEL JOURNAL · 2 / 6')).toBeVisible();
+ await walk(page,'x',905);await page.keyboard.press('e');
+ await expect(page.getByText('Two chapters complete.',{exact:false})).toBeVisible();
 });
 test('mobile viewport and touch cancellation',async({browser},testInfo)=>{
  const context=await browser.newContext({baseURL:'http://127.0.0.1:4173',viewport:{width:390,height:844},isMobile:true,hasTouch:true});

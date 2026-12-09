@@ -1,6 +1,7 @@
 import {WIDTH,HEIGHT,BIRD,PENCIL,GROVE,PIER,PEARLS,HOME,type State} from './engine';
 import {LAND,HOUSE,TREES,ROCKS,GATE,camera,nearby,type Rect} from './world';
-import {hero} from './sprite';
+import {hero,swimmer,canoe} from './sprite';
+import {RIVER,WATER,ISLANDS,WATER_ROCKS,REEF_GATE,DIVE,NEXT_DOCK,BLUE,AQUATIC_GROVE,SHELL,aquaticCamera} from './aquatic';
 type C=CanvasRenderingContext2D;
 const r=(c:C,x:number,y:number,w:number,h:number,color:string)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);};
 const seed=(x:number,y:number)=>((x*73+y*193)>>>0)%97;
@@ -44,14 +45,36 @@ function jungle(c:C,s:State){
  // Small camera-independent objective card.
  r(c,7,7,147,25,'#173d38');c.fillStyle='#ffe7ab';c.font='bold 9px monospace';c.fillText('THE SINGING JUNGLE',12,17);c.fillStyle='#c6e7b4';c.fillText('SONG '+(s.gate?'OK':'--')+' · GROVE '+(s.restored?'OK':'--'),12,27);
 }
-function water(c:C,s:State){
- const g=c.createLinearGradient(0,0,0,270);g.addColorStop(0,'#409caf');g.addColorStop(.5,'#237c96');g.addColorStop(1,'#184a68');c.fillStyle=g;c.fillRect(0,0,480,270);
- c.globalAlpha=.13;for(let i=0;i<5;i++){c.fillStyle='#e0fff2';c.beginPath();c.moveTo(30+i*100,0);c.lineTo(110+i*90,270);c.lineTo(185+i*90,270);c.lineTo(63+i*100,0);c.fill();}c.globalAlpha=1;
- for(let i=0;i<24;i++){const x=i*21,h=15+i*13%24;r(c,x,270-h,21,h,'#24594e');r(c,x,270-h,21,4,'#39936e');}
- for(let i=0;i<22;i++){const x=12+i*22,y=250-i*13%15,h=12+i*7%22;r(c,x,y-h,3,h,'#50b98c');r(c,x-5,y-h+6,6,3,'#74c59d');}
- for(let i=0;i<10;i++){const x=(i*72+s.time*(10+i%3*3))%510-15,y=30+i*29%190+Math.sin(s.time+i)*4;r(c,x,y,13,5,['#f4b673','#8cdbd6','#e58c9d'][i%3]);r(c,x-4,y-2,4,9,'#f9cf89');r(c,x+10,y+1,1,1,'#244557');}
- for(let i=0;i<18;i++){const x=12+i*29,y=255-((s.time*(9+i%4)+i*17)%240);c.strokeStyle='#8cdad2';c.strokeRect(Math.round(x),Math.round(y),3,3);}
- PEARLS.forEach((p,i)=>{if(!s.pearls.includes(i)){oval(c,p.x,p.y,10,10,'#237a92');oval(c,p.x,p.y,6,6,'#fff0b4');r(c,p.x-1,p.y-3,3,3,'#fff');}});
- r(c,431,43,25,6,'#cba16e');r(c,431,49,5,27,'#cba16e');r(c,451,49,5,27,'#cba16e');r(c,436,49,15,27,s.pearls.length===3?'#a4e7d2':'#264d70');label(c,'ARCH',433,35);hero(c,s.player,s,true);
+function river(c:C,s:State){
+ const cam=aquaticCamera(s.player,'river');c.save();c.translate(-cam.x,-cam.y);
+ r(c,0,0,960,270,'#357c4d');r(c,0,49,960,172,'#d4bb7d');r(c,0,58,960,154,'#218e98');
+ r(c,0,65,960,140,'#379fa5');
+ for(let i=0;i<95;i++){const x=(i*43+s.time*15)%960,y=70+i*31%131;r(c,x,y,9+i%9,1,i%3?'#70c6bd':'#b4e2cd');}
+ for(let i=0;i<25;i++){const x=20+i*39;palm(c,x,37,s.time);palm(c,x+8,265,s.time);}
+ for(const b of ISLANDS){oval(c,b.x+b.w/2,b.y+b.h/2,b.w/2,b.h/2,'#bfc38a');oval(c,b.x+b.w/2,b.y+b.h/2,b.w/2-5,b.h/2-5,'#4f995c');r(c,b.x+13,b.y+10,8,9,'#597b61');}
+ for(const [p,name] of [[DIVE,'EMERALD WATERS'],[NEXT_DOCK,'RAIN GARDEN DOCK']] as const){
+ r(c,p.x-20,p.y-25,40,9,'#72583d');for(let i=0;i<5;i++)r(c,p.x-19+i*8,p.y-24,6,7,'#d5a76e');label(c,name,p.x-39,p.y-32);
+ }
+ for(let i=0;i<9;i++){const x=(i*117+s.time*10)%960,y=104+i*23%63;oval(c,x,y,5,2,'#b8d3a5');}
+ canoe(c,s.player,s);c.restore();label(c,'RIVER JOURNEY · FOLLOW THE DOCKS',12,17);
 }
-export function render(c:C,s:State){c.imageSmoothingEnabled=false;if(s.scene==='jungle'||s.scene==='chapter')jungle(c,s);else water(c,s);if(s.scene==='complete'){r(c,0,0,480,270,'#173d43');for(let i=0;i<45;i++)oval(c,i*53%480,i*37%270,2,2,'#f4df9e');oval(c,240,109,49,49,'#e8b96b');oval(c,240,109,36,36,'#f5d88e');hero(c,{x:240,y:112},s);label(c,'THE RIVER REMEMBERS',184,185);}}
+function water(c:C,s:State){
+ const cam=aquaticCamera(s.player,'water');c.save();c.translate(-cam.x,-cam.y);
+ const g=c.createLinearGradient(0,0,0,360);g.addColorStop(0,'#52b7b6');g.addColorStop(.4,'#238c99');g.addColorStop(1,'#153e59');c.fillStyle=g;c.fillRect(0,0,960,360);
+ c.globalAlpha=.15;for(let i=0;i<11;i++){c.fillStyle='#e0fff2';c.beginPath();c.moveTo(i*96,0);c.lineTo(i*96+110,360);c.lineTo(i*96+170,360);c.lineTo(i*96+35,0);c.fill();}c.globalAlpha=1;
+ for(let i=0;i<50;i++){const x=i*20,h=9+i*13%16;r(c,x,360-h,21,h,'#24594e');r(c,x,360-h,21,4,'#39936e');}
+ for(let i=0;i<46;i++){const x=12+i*21,y=340-i*13%15,h=12+i*7%22;for(let j=0;j<h;j+=4)r(c,x+Math.sin(s.time*2+j*.2+i)*2,y-j,3,5,'#50b98c');}
+ for(const b of WATER_ROCKS){r(c,b.x,b.y,b.w,b.h,'#294f56');for(let j=0;j<b.h;j+=12){r(c,b.x+3,b.y+j,b.w-6,10,'#426d69');r(c,b.x+4,b.y+j+1,b.w-10,2,'#62938a');}}
+ if(!s.reefRestored){r(c,REEF_GATE.x,REEF_GATE.y,REEF_GATE.w,REEF_GATE.h,'#677c79');for(let i=0;i<11;i++)oval(c,REEF_GATE.x+10+i%2*14,REEF_GATE.y+i*10,8,7,'#8c9990');}
+ else for(let i=0;i<7;i++){oval(c,REEF_GATE.x+4+i*4,REEF_GATE.y-4,5,5,'#64c29e');oval(c,REEF_GATE.x+4+i*4,REEF_GATE.y+REEF_GATE.h+4,5,5,'#64c29e');}
+ oval(c,AQUATIC_GROVE.x,AQUATIC_GROVE.y,36,20,s.reefRestored?'#3da98e':'#788c89');for(let i=0;i<7;i++)flower(c,AQUATIC_GROVE.x-26+i*8,AQUATIC_GROVE.y+Math.sin(s.time+i)*3,i,s.reefRestored);
+ label(c,s.reefRestored?'LIVING WATER PLANTS':'FADED WATER PLANTS',AQUATIC_GROVE.x-46,AQUATIC_GROVE.y-25);
+ if(!s.hasBlue){r(c,BLUE.x-8,BLUE.y-3,16,6,'#58b7e7');r(c,BLUE.x+8,BLUE.y-2,4,4,'#f4d39b');label(c,'BLUE PENCIL',BLUE.x-30,BLUE.y-13);}
+ if(!s.shellFound){oval(c,SHELL.x,SHELL.y,8,6,'#f2c7a1');for(let i=0;i<3;i++)r(c,SHELL.x-4+i*3,SHELL.y-4,1,7,'#b77c6b');label(c,'SECRET SHELL',SHELL.x-30,SHELL.y-12);}
+ for(let i=0;i<22;i++){const x=(i*72+s.time*(10+i%3*3))%990-15,y=30+i*29%280+Math.sin(s.time+i)*4;r(c,x,y,13,5,['#f4b673','#8cdbd6','#e58c9d'][i%3]);r(c,x-4,y-2,4,9,'#f9cf89');r(c,x+10,y+1,1,1,'#244557');}
+ for(let i=0;i<35;i++){const x=12+i*29,y=340-((s.time*(9+i%4)+i*17)%320);c.strokeStyle='#8cdad2';c.strokeRect(Math.round(x),Math.round(y),3,3);}
+ PEARLS.forEach((p,i)=>{if(!s.pearls.includes(i)){oval(c,p.x,p.y,10,10,'#237a92');oval(c,p.x,p.y,6,6,'#fff0b4');r(c,p.x-1,p.y-3,3,3,'#fff');}});
+ const {x,y}=HOME;r(c,x-15,y-25,30,7,'#cba16e');r(c,x-15,y-18,6,34,'#cba16e');r(c,x+9,y-18,6,34,'#cba16e');r(c,x-9,y-18,18,34,s.pearls.length===3&&s.reefRestored?'#a4e7d2':'#264d70');label(c,'RIVER ARCH',x-28,y-30);
+ swimmer(c,s.player,s);c.restore();label(c,'EMERALD WATERS · PEARLS '+s.pearls.length+'/3',12,17);
+}
+export function render(c:C,s:State){c.imageSmoothingEnabled=false;if(s.scene==='jungle'||s.scene==='chapter')jungle(c,s);else if(s.scene==='river')river(c,s);else if(s.scene==='water')water(c,s);if(s.scene==='complete'){r(c,0,0,480,270,'#173d43');for(let i=0;i<45;i++)oval(c,i*53%480,i*37%270,2,2,'#f4df9e');oval(c,240,109,49,49,'#e8b96b');oval(c,240,109,36,36,'#f5d88e');hero(c,{x:240,y:112},s);label(c,'THE RIVER REMEMBERS',184,185);}}

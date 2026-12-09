@@ -14,3 +14,6 @@ On title screen open Soundtrack recordings & credits, select locally obtained au
 The initial player loops recordings, switches by scene, supports volume, mute and page visibility; seamless edited loops and crossfades are follow-up work, as are audio listening review and physical iOS testing. The existing track finishes with a fade, so simple looping is not guaranteed seamless.
 
 Before release, retain written permissions and license evidence, approve edits and credits, and verify every distributed file against the rights manifest. No release approval or public deployment.
+
+## S03 interim soundtrack
+User supplied Flute of the Andean Wind and approved it as the sole current score. All scenes map to it, without restarting at scene changes. Taquirari remains a future candidate, not loaded or distributed. The supplied MP3 is used only in a private integrated game preview, not committed to the public repository. Credit Otomusu; the site allows game BGM use but not redistribution as a standalone material. A local file picker remains available. Public deployment needs a final license review. No crossfade needed between identical recording selections.

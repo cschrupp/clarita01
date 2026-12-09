@@ -2,7 +2,7 @@ import {SONG,type Note,type Scene,type GameEvent} from './engine';
 import {RECORDINGS,recordingFor,type Track,type Recording} from './soundtrack';
 export type {Track} from './soundtrack';
 export const NOTES:Record<Note,number>={leaf:67,sky:69,sun:72};
-export const trackFor=(scene:Scene):Track=>scene==='jungle'?'jungle':scene==='water'?'water':'home';
+export const trackFor=(scene:Scene):Track=>scene==='jungle'?'jungle':scene==='river'?'river':scene==='water'?'water':'home';
 const hz=(n:number)=>440*2**((n-69)/12);
 export class AudioDirector{
  private ctx:AudioContext|null=null;
@@ -46,7 +46,8 @@ export class AudioDirector{
   const player=this.player, id=recordingFor(this.track), item=RECORDINGS[id];
   if(!player||!this.enabled||!this.visible)return;
   const version=++this.revision;
-  const path=this.local[id]||new URL('audio/'+item.file,document.baseURI).href;
+  const embedded=id==='andean'?document.getElementById('embedded-soundtrack')?.textContent?.trim():undefined;
+  const path=this.local[id]||embedded||new URL('audio/'+item.file,document.baseURI).href;
   if(this.loaded!==id||player.src!==path){
    player.pause();this.loaded=id;player.src=path;player.load();
   }
@@ -78,7 +79,7 @@ export class AudioDirector{
   notes.forEach((n,i)=>this.tone(n,t+i*spacing,spacing*.88));
  }
  note(n:Note){this.play([NOTES[n]],.23);}
- event(e:GameEvent){if(e==='song')this.play(SONG.map(n=>NOTES[n]),.42);else if(e==='restore'||e==='chapter'||e==='finish')this.play([67,72,76,79],.15);else if(e==='pencil'||e==='pearl')this.play([72,76],.13);else if(e==='wrong')this.play([64,62],.15);}
+ event(e:GameEvent){if(e==='song')this.play(SONG.map(n=>NOTES[n]),.42);else if(e==='restore'||e==='chapter'||e==='finish')this.play([67,72,76,79],.15);else if(e==='pencil'||e==='pearl'||e==='shell')this.play([72,76],.13);else if(e==='wrong')this.play([64,62],.15);}
  close(){
   this.revision++;this.enabled=false;this.player?.pause();if(this.player){this.player.removeAttribute('src');this.player.load();}
   this.stopEffects();this.source?.disconnect();if(this.ctx)void this.ctx.close().catch(()=>{});
