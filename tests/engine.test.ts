@@ -1,11 +1,38 @@
 import {describe,it,expect} from 'vitest';
-import {initial,move,interact,sing,BIRD,PIER,HOME,PEARLS,SONG} from '../src/game/engine';
-describe('Clarita mechanics',()=>{
- it('starts on land and clamps movement',()=>{let s=initial();for(let i=0;i<500;i++)s=move(s,{x:1,y:1});expect(s.player.x).toBe(414);expect(s.player.y).toBe(248);});
- it('does not unlock the pier without learning the song',()=>{const s=interact({...initial(),player:PIER});expect(s.scene).toBe('jungle');expect(s.gate).toBe(false);});
+import {initial,move,interact,sing,paint,BIRD,PENCIL,GROVE,PIER,HOME,PEARLS,SONG,LAND} from '../src/game/engine';
+import {camera,solidAt,slide,SPAWN,HOUSE,GATE} from '../src/game/world';
+import {Input} from '../src/game/input';
+import {NOTES,SCORES,trackFor} from '../src/game/audio';
+const ready=()=>({...initial(),gate:true,hasPencil:true,restored:true,player:{...PIER}});
+const water=()=>interact(interact(ready()));
+describe('Baseline gameplay behaviors with expanded world',()=>{
+ it('starts on land and respects expanded boundaries',()=>{let s={...initial(),player:{x:LAND.maxX-1,y:LAND.maxY-1},restored:true};for(let i=0;i<10;i++)s=move(s,{x:1,y:1});expect(s.player.x).toBe(LAND.maxX);expect(s.player.y).toBe(LAND.maxY);});
+ it('does not unlock pier without the song',()=>{const s=interact({...initial(),restored:true,player:PIER});expect(s.scene).toBe('jungle');expect(s.gate).toBe(false);});
  it('requires a nearby bird before accepting notes',()=>{expect(sing(initial(),'leaf').notes).toHaveLength(0);expect(interact({...initial(),player:BIRD}).heard).toBe(true);});
- it('resets an incorrect sequence and opens the gate for a correct one',()=>{let s=interact({...initial(),player:BIRD});s=sing(s,'sun');expect(s.notes).toHaveLength(0);for(const n of SONG)s=sing(s,n);expect(s.gate).toBe(true);});
- it('enters water only after the song and pier interaction',()=>{const s=interact({...initial(),gate:true,player:PIER});expect(s.scene).toBe('water');expect(s.pearls).toHaveLength(0);});
- it('collects each pearl once and requires all three to finish',()=>{let s=interact({...initial(),gate:true,player:PIER});expect(interact({...s,player:HOME}).scene).toBe('water');for(const p of PEARLS){s=move({...s,player:p},{x:0,y:0});s=move({...s,player:p},{x:0,y:0});}expect(s.pearls).toEqual([0,1,2]);expect(interact({...s,player:HOME}).scene).toBe('complete');});
+ it('resets incorrect sequence and opens song gate for correct one',()=>{let s=interact({...initial(),player:BIRD});s=sing(s,'sun');expect(s.notes).toHaveLength(0);for(const n of SONG)s=sing(s,n);expect(s.gate).toBe(true);});
+ it('enters water only after prerequisites and chapter journal',()=>{let s=interact(ready());expect(s.scene).toBe('chapter');expect(s.journal).toEqual(['jungle']);s=interact(s);expect(s.scene).toBe('water');expect(s.pearls).toHaveLength(0);});
+ it('collects each pearl once and requires all three to finish',()=>{let s=water();expect(interact({...s,player:HOME}).scene).toBe('water');for(const p of PEARLS){s=move({...s,player:p},{x:0,y:0});s=move({...s,player:p},{x:0,y:0});}expect(s.pearls).toEqual([0,1,2]);expect(interact({...s,player:HOME}).scene).toBe('complete');});
  it('normalizes diagonal movement',()=>{const s=initial(),a=move(s,{x:1,y:1}),b=move(s,{x:1,y:0});expect(Math.hypot(a.player.x-s.player.x,a.player.y-s.player.y)).toBeCloseTo(b.player.x-s.player.x);});
+});
+describe('S01 world and controls',()=>{
+ it('camera stays inside world',()=>{expect(camera({x:0,y:0})).toEqual({x:0,y:0});expect(camera({x:960,y:480})).toEqual({x:480,y:210});expect(camera({x:480,y:240})).toEqual({x:240,y:105});});
+ it('house blocks movement with a player radius',()=>{const p={x:HOUSE.x-6,y:HOUSE.y+20};expect(slide(p,{x:3,y:0},false)).toEqual(p);expect(solidAt({x:HOUSE.x+3,y:HOUSE.y+20},true)).toBe(true);});
+ it('restoration removes only the central barrier',()=>{expect(solidAt({x:GATE.x+10,y:246},false)).toBe(true);expect(solidAt({x:GATE.x+10,y:246},true)).toBe(false);expect(solidAt({x:GATE.x+10,y:100},true)).toBe(true);});
+ it('direction follows movement and idle retains facing',()=>{let s=move(initial(),{x:-1,y:0});expect(s.facing).toBe('left');expect(s.walking).toBe(true);s=move(s,{x:0,y:0});expect(s.facing).toBe('left');expect(s.walking).toBe(false);});
+ it('clamps dt consistently and refuses negative elapsed time',()=>{const s=initial();expect(move(s,{x:1,y:0},-1).player).toEqual(s.player);expect(move(s,{x:1,y:0},10).player).toEqual(move(s,{x:1,y:0},.05).player);});
+ it('multiple input sources release independently',()=>{const i=new Input();i.press('key:1','ArrowRight');i.press('pointer:1','ArrowRight');i.release('pointer:1');expect(i.vector()).toEqual({x:1,y:0});i.clear();expect(i.vector()).toEqual({x:0,y:0});});
+ it('opposing and repeated direction aliases remain normalized',()=>{const i=new Input();i.press('1','d');i.press('2','ArrowRight');i.press('3','ArrowLeft');expect(i.vector()).toEqual({x:1,y:0});i.release('1');expect(i.vector()).toEqual({x:0,y:0});});
+ it('all required western locations are reachable, eastern pier only after restoration',()=>{
+ const reachable=(restored:boolean)=>{
+ const todo=[{...SPAWN}],seen=new Set<string>([SPAWN.x+','+SPAWN.y]);for(let i=0;i<todo.length;i++){const p=todo[i];for(const d of [{x:8,y:0},{x:-8,y:0},{x:0,y:8},{x:0,y:-8}]){const q={x:p.x+d.x,y:p.y+d.y},k=q.x+','+q.y;if(!seen.has(k)&&!solidAt(q,restored)){seen.add(k);todo.push(q);}}}return (q:{x:number;y:number})=>todo.some(p=>Math.hypot(q.x-p.x,q.y-p.y)<20);
+ };const closed=reachable(false);expect(closed(BIRD)).toBe(true);expect(closed(PENCIL)).toBe(true);expect(closed(GROVE)).toBe(true);expect(closed(PIER)).toBe(false);expect(reachable(true)(PIER)).toBe(true);
+ });
+});
+describe('S02 color restoration and music contracts',()=>{
+ it('pencil requires proximity and is collected once',()=>{expect(interact(initial()).hasPencil).toBe(false);const s=interact({...initial(),player:PENCIL});expect(s.hasPencil).toBe(true);expect(s.events).toEqual(['pencil']);expect(interact(s).events).toEqual([]);});
+ it('paint requires both pencil and grove proximity',()=>{expect(paint({...initial(),player:GROVE}).restored).toBe(false);expect(paint({...initial(),hasPencil:true}).restored).toBe(false);});
+ it('restores grove once and keeps it open',()=>{const s=paint({...initial(),hasPencil:true,player:GROVE});expect(s.restored).toBe(true);expect(s.events).toEqual(['restore']);expect(paint(s).events).toEqual([]);});
+ it('song alone does not finish the chapter',()=>{expect(interact({...initial(),gate:true,player:PIER}).scene).toBe('jungle');});
+ it('replaying bird after success preserves song',()=>{let s=interact({...initial(),player:BIRD});for(const n of SONG)s=sing(s,n);expect(interact(s).notes).toEqual(SONG);expect(interact(s).events).toEqual(['song']);});
+ it('music contains distinct scene arrangements and an audible three-note mapping',()=>{expect(trackFor('jungle')).toBe('jungle');expect(trackFor('water')).toBe('water');expect(trackFor('chapter')).toBe('home');expect(new Set(SONG.map(n=>NOTES[n])).size).toBe(3);expect(SCORES.jungle.bpm).toBeGreaterThan(SCORES.title.bpm);for(const score of Object.values(SCORES)){expect(score.lead).toHaveLength(32);expect(score.bass).toHaveLength(8);}});
 });

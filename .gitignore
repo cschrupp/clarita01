@@ -7,3 +7,6 @@ coverage/
 public/family/
 public/private/
 private/
+
+test-results/
+playwright-report/

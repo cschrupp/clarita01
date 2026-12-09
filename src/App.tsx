@@ -1,40 +1,54 @@
 import {useEffect,useRef,useState} from 'react';
-import {initial,interact,move,sing,STEP,type State,type Vec,type Note} from './game/engine';
+import {initial,interact,move,sing,paint,STEP,type State,type Note} from './game/engine';
 import {render} from './game/render';
-const keys:Record<string,Vec>={ArrowLeft:{x:-1,y:0},a:{x:-1,y:0},ArrowRight:{x:1,y:0},d:{x:1,y:0},ArrowUp:{x:0,y:-1},w:{x:0,y:-1},ArrowDown:{x:0,y:1},s:{x:0,y:1}};
+import {Input,normalizeKey} from './game/input';
+import {AudioDirector,trackFor} from './game/audio';
 const notes:Note[]=['sun','leaf','sky'];
+const directions=[['ArrowUp','↑'],['ArrowLeft','←'],['ArrowDown','↓'],['ArrowRight','→']];
 export default function App(){
  const [started,setStarted]=useState(false);
  const [view,setView]=useState<State>(initial);
- const world=useRef<State>(initial()),canvas=useRef<HTMLCanvasElement>(null),held=useRef(new Set<string>());
+ const [sound,setSound]=useState(false),[volume,setVolume]=useState(.65);
+ const world=useRef<State>(initial()),canvas=useRef<HTMLCanvasElement>(null),input=useRef(new Input()),audio=useRef(new AudioDirector());
  const publish=()=>setView({...world.current});
- const action=()=>{world.current=interact(world.current);publish();};
- const playNote=(n:Note)=>{world.current=sing(world.current,n);publish();};
- function reset(){held.current.clear();world.current=initial();publish();setStarted(true);}
+ function apply(next:State){
+  const before=world.current.scene;world.current=next;
+  if(before!==next.scene)audio.current.setTrack(trackFor(next.scene));
+  next.events.forEach(e=>audio.current.event(e));publish();
+ }
+ const action=()=>apply(interact(world.current));
+ const color=()=>apply(paint(world.current));
+ const playNote=(n:Note)=>{audio.current.note(n);apply(sing(world.current,n));};
+ async function toggleSound(){const next=!audio.current.active;await audio.current.setEnabled(next);setSound(audio.current.active);}
+ function reset(){input.current.clear();world.current=initial();audio.current.setTrack('jungle');publish();setStarted(true);}
+ function title(){input.current.clear();world.current=initial();audio.current.setTrack('title');publish();setStarted(false);}
+ useEffect(()=>{const a=audio.current;const visibility=()=>{input.current.clear();void a.visibility(!document.hidden);};document.addEventListener('visibilitychange',visibility);return()=>{document.removeEventListener('visibilitychange',visibility);a.close();};},[]);
  useEffect(()=>{
-  if(!started)return;
-  const context=canvas.current?.getContext('2d');if(!context)return;
+  if(!started)return;const context=canvas.current?.getContext('2d');if(!context)return;
   let id=0,last=0,acc=0,uiClock=0;
-  const clear=()=>{held.current.clear();last=0;acc=0;};
-  function frame(now:number){const dt=last?Math.min((now-last)/1000,.1):0;last=now;acc+=dt;uiClock+=dt;
-   const input={x:0,y:0};for(const k of held.current){const v=keys[k];if(v){input.x+=v.x;input.y+=v.y;}}
-   while(acc>=STEP){world.current=move(world.current,input,STEP);acc-=STEP;}
+  const clear=()=>{input.current.clear();last=0;acc=0;};
+  function frame(now:number){
+   if(document.hidden){clear();id=requestAnimationFrame(frame);return;}
+   const dt=last?Math.min((now-last)/1000,.1):0;last=now;acc+=dt;uiClock+=dt;
+   const v=input.current.vector();while(acc>=STEP){const next=move(world.current,v,STEP);next.events.forEach(e=>audio.current.event(e));world.current=next;acc-=STEP;}
    render(context!,world.current);if(uiClock>=.12){publish();uiClock=0;}id=requestAnimationFrame(frame);
   }
-  function down(e:KeyboardEvent){const k=e.key.length===1?e.key.toLowerCase():e.key;if(keys[k]){e.preventDefault();held.current.add(k);}else if((k==='e'||k==='Enter')&&!e.repeat&&!(e.target instanceof HTMLButtonElement)){e.preventDefault();action();}}
-  function up(e:KeyboardEvent){held.current.delete(e.key.length===1?e.key.toLowerCase():e.key);}
+  function down(e:KeyboardEvent){const k=normalizeKey(e.key);if(e.target instanceof HTMLInputElement)return;if(input.current.press('key:'+e.code,k)){e.preventDefault();return;}if(e.repeat)return;if(k==='e'||(k==='Enter'&&!(e.target instanceof HTMLButtonElement))){e.preventDefault();action();}else if(k==='c'){e.preventDefault();color();}}
+  function up(e:KeyboardEvent){input.current.release('key:'+e.code);}
   window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',clear);document.addEventListener('visibilitychange',clear);id=requestAnimationFrame(frame);
   return()=>{cancelAnimationFrame(id);window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',clear);document.removeEventListener('visibilitychange',clear);clear();};
  },[started]);
- const directions=[['ArrowUp','↑'],['ArrowLeft','←'],['ArrowDown','↓'],['ArrowRight','→']];
+ const jungle=view.scene==='jungle',finished=view.scene==='complete',chapter=view.scene==='chapter';
  return <main className="shell"><header><div className="eyebrow">A TROPICAL ADVENTURE · DEVELOPMENT PREVIEW</div><h1>Clarita</h1><h2>and the River That Leads Home</h2></header>
- {!started?<section className="welcome"><div className="sun">✦</div><p>Follow the river through a world of color, nature and wonder. Every discovery brings you a little closer to home.</p><button className="gold" onClick={reset}>Begin the journey →</button></section>:<>
- <section className="stage"><div className="status"><span>{view.scene==='jungle'?'01 · THE SINGING JUNGLE':view.scene==='water'?'02 · EMERALD WATERS':'JOURNEY CONTINUES'}</span><span>{view.scene==='jungle'?'Song '+view.notes.length+'/3':'Pearls '+view.pearls.length+'/3'}</span></div>
- <canvas ref={canvas} width={480} height={270} aria-label="Tropical adventure game world"/>
+ <div className="soundbar"><span>♫ ORIGINAL BOLIVIAN-INSPIRED SCORE</span><button onClick={()=>void toggleSound()} aria-pressed={sound}>{sound?'Sound on':'Enable sound'}</button><label>Volume <input type="range" min={0} max={1} step={.05} value={volume} onChange={e=>{const v=Number(e.target.value);setVolume(v);audio.current.setVolume(v);}}/></label></div>
+ {!started?<section className="welcome"><div className="sun">✦</div><p>Follow the river through a world of color, nature and wonder. Every discovery brings you a little closer to home.</p><button className="gold" onClick={reset}>Begin the journey →</button><p className="hint">Enable sound to hear the title melody. The game can also be played silently.</p></section>:<>
+ <section className="stage"><div className="status"><span>{jungle||chapter?'01 · THE SINGING JUNGLE':view.scene==='water'?'02 · EMERALD WATERS — PREVIEW':'JOURNEY CONTINUES'}</span><span>{jungle||chapter?'Song '+view.notes.length+'/3 · Grove '+(view.restored?'✓':'—'):'Pearls '+view.pearls.length+'/3'}</span></div>
+ <canvas ref={canvas} width={480} height={270} aria-label="Tropical adventure game world" data-scene={view.scene} data-x={Math.round(view.player.x)} data-y={Math.round(view.player.y)}/>
  </section><section className="dialogue" aria-live="polite"><span>✦ THE RIVER WHISPERS</span><p>{view.message}</p></section>
- {view.scene==='jungle'&&view.heard&&!view.gate&&<div className="notes">{notes.map(n=><button key={n} className={'note '+n} onClick={()=>playNote(n)}>{n.toUpperCase()}</button>)}</div>}
- {view.scene==='complete'?<div className="finish"><h3>Wonderful, Clarita!</h3><p>Prototype complete. The remaining chapters await.</p><button onClick={reset}>Explore again</button></div>:<div className="controls"><div className="dpad">{directions.map(([k,label])=><button key={k} aria-label={k} onPointerDown={e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);held.current.add(k);}} onPointerUp={()=>held.current.delete(k)} onPointerCancel={()=>held.current.delete(k)} onLostPointerCapture={()=>held.current.delete(k)}>{label}</button>)}</div><button className="gold" onClick={action}>Interact · E</button></div>}
- <p className="hint">Arrow keys / WASD to move · E to interact · or use touch controls</p>
- <button className="reset" onClick={()=>{held.current.clear();setStarted(false);world.current=initial();publish();}}>Return to title</button></>}
- <footer>ORIGINAL ADVENTURE · v0.1 MECHANICS PROTOTYPE</footer></main>;
+ {jungle&&view.heard&&!view.gate&&<div className="notes" aria-label="Bird song puzzle"><span>Echo the bird:</span>{notes.map(n=><button key={n} className={'note '+n} onClick={()=>playNote(n)}>{n.toUpperCase()}</button>)}</div>}
+ {view.journal.length>0&&<section className="journal"><span>YOUR TRAVEL JOURNAL · 1 / 6</span><p>The Singing Jungle — The first color of home.</p><small>Family-approved poem and photographs will be added later.</small></section>}
+ {chapter?<div className="finish"><h3>The Singing Jungle is alive again!</h3><p>You found a melody and restored the green of the forest.</p><button className="gold" onClick={action}>Continue to the underwater preview →</button></div>:finished?<div className="finish"><h3>Wonderful, Clarita!</h3><p>Underwater prototype complete. The remaining chapters await.</p><button onClick={reset}>Explore again</button></div>:<div className="controls"><div className="dpad">{directions.map(([k,label])=><button key={k} aria-label={k} onPointerDown={e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);input.current.press('pointer:'+e.pointerId,k);}} onPointerUp={e=>input.current.release('pointer:'+e.pointerId)} onPointerCancel={e=>input.current.release('pointer:'+e.pointerId)} onLostPointerCapture={e=>input.current.release('pointer:'+e.pointerId)}>{label}</button>)}</div><div className="actions"><button className="gold" onClick={action}>Interact · E</button>{jungle&&<button className="pencil" disabled={!view.hasPencil} onClick={color}>Green pencil · C</button>}</div></div>}
+ <p className="hint">Arrow keys / WASD · E interact · C color · touch controls available</p>
+ <button className="reset" onClick={title}>Return to title</button></>}
+ <footer>ORIGINAL ADVENTURE · v0.3 DEVELOPMENT CANDIDATE</footer></main>;
 }
