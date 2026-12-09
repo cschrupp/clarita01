@@ -7,7 +7,7 @@ export class Input {
  release(source:string){this.held.delete(source);}
  clear(){this.held.clear();}
  vector():Vec{
- const v={x:0,y:0};for(const k of new Set(this.held.values())){const d=directions[k];v.x+=d.x;v.y+=d.y;}
- v.x=Math.sign(v.x);v.y=Math.sign(v.y);return v;
+ const held=[...this.held.values()].map(k=>directions[k]);
+ return {x:Number(held.some(d=>d.x>0))-Number(held.some(d=>d.x<0)),y:Number(held.some(d=>d.y>0))-Number(held.some(d=>d.y<0))};
  }
 }

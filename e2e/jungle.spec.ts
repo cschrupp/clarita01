@@ -33,15 +33,15 @@ test('keyboard journey from title to jungle journal and water',async({page},test
  await page.screenshot({path:testInfo.outputPath('underwater-preview.png')});
 });
 test('mobile viewport and touch cancellation',async({browser},testInfo)=>{
- const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const context=await browser.newContext({baseURL:'http://127.0.0.1:4173',viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  const page=await context.newPage();await page.goto('/');
  await page.getByRole('button',{name:'Begin the journey'}).tap();
  const b=page.getByRole('button',{name:'ArrowRight',exact:true});
  const box=await b.boundingBox();expect(box).not.toBeNull();
- // Chromium pointer movement tests cancellation in a touch-sized viewport.
- await page.mouse.move(box!.x+box!.width/2,box!.y+box!.height/2);await page.mouse.down();
+ const session=await context.newCDPSession(page);
+ await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box!.x+box!.width/2,y:box!.y+box!.height/2,id:0}]});
  await expect.poll(async()=>Number(await page.locator('canvas').getAttribute('data-x'))).toBeGreaterThan(50);
- await page.mouse.up();await page.waitForTimeout(250);
+ await session.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});await page.waitForTimeout(250);
  const x=await page.locator('canvas').getAttribute('data-x');await page.waitForTimeout(250);
  expect(await page.locator('canvas').getAttribute('data-x')).toBe(x);
  await page.screenshot({path:testInfo.outputPath('mobile-jungle.png')});await context.close();
