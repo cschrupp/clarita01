@@ -3,12 +3,15 @@ import {initial,interact,move,sing,paint,STEP,type State,type Note} from './game
 import {render} from './game/render';
 import {Input,normalizeKey} from './game/input';
 import {AudioDirector,trackFor} from './game/audio';
+import {RECORDINGS,type Recording} from './game/soundtrack';
 const notes:Note[]=['sun','leaf','sky'];
 const directions=[['ArrowUp','↑'],['ArrowLeft','←'],['ArrowDown','↓'],['ArrowRight','→']];
 export default function App(){
  const [started,setStarted]=useState(false);
  const [view,setView]=useState<State>(initial);
  const [sound,setSound]=useState(false),[volume,setVolume]=useState(.65);
+ const [musicStatus,setMusicStatus]=useState('Sound off');
+ const [selected,setSelected]=useState<Partial<Record<Recording,string>>>({});
  const world=useRef<State>(initial()),canvas=useRef<HTMLCanvasElement>(null),input=useRef(new Input()),audio=useRef(new AudioDirector());
  const publish=()=>setView({...world.current});
  function apply(next:State){
@@ -22,7 +25,7 @@ export default function App(){
  async function toggleSound(){const next=!audio.current.active;await audio.current.setEnabled(next);setSound(audio.current.active);}
  function reset(){input.current.clear();world.current=initial();audio.current.setTrack('jungle');publish();setStarted(true);}
  function title(){input.current.clear();world.current=initial();audio.current.setTrack('title');publish();setStarted(false);}
- useEffect(()=>{const a=audio.current;const visibility=()=>{input.current.clear();void a.visibility(!document.hidden);};document.addEventListener('visibilitychange',visibility);return()=>{document.removeEventListener('visibilitychange',visibility);a.close();};},[]);
+ useEffect(()=>{const a=audio.current;a.onStatus=setMusicStatus;const visibility=()=>{input.current.clear();void a.visibility(!document.hidden);};document.addEventListener('visibilitychange',visibility);return()=>{document.removeEventListener('visibilitychange',visibility);a.onStatus=()=>{};a.close();};},[]);
  useEffect(()=>{
   if(!started)return;const context=canvas.current?.getContext('2d');if(!context)return;
   let id=0,last=0,acc=0,uiClock=0;
@@ -40,8 +43,8 @@ export default function App(){
  },[started]);
  const jungle=view.scene==='jungle',finished=view.scene==='complete',chapter=view.scene==='chapter';
  return <main className="shell"><header><div className="eyebrow">A TROPICAL ADVENTURE · DEVELOPMENT PREVIEW</div><h1>Clarita</h1><h2>and the River That Leads Home</h2></header>
- <div className="soundbar"><span>♫ ORIGINAL BOLIVIAN-INSPIRED SCORE</span><button onClick={()=>void toggleSound()} aria-pressed={sound}>{sound?'Sound on':'Enable sound'}</button><label>Volume <input type="range" min={0} max={1} step={.05} value={volume} onChange={e=>{const v=Number(e.target.value);setVolume(v);audio.current.setVolume(v);}}/></label></div>
- {!started?<section className="welcome"><div className="sun">✦</div><p>Follow the river through a world of color, nature and wonder. Every discovery brings you a little closer to home.</p><button className="gold" onClick={reset}>Begin the journey →</button><p className="hint">Enable sound to hear the title melody. The game can also be played silently.</p></section>:<>
+ <div className="soundbar"><span>♫ ANDEAN & CRUCEÑO SOUNDTRACK</span><button onClick={()=>void toggleSound()} aria-pressed={sound}>{sound?'Sound on':'Enable sound'}</button><label>Volume <input type="range" min={0} max={1} step={.05} value={volume} onChange={e=>{const v=Number(e.target.value);setVolume(v);audio.current.setVolume(v);}}/></label><div className="music-status" role="status">{musicStatus}</div><details className="music-setup"><summary>Soundtrack recordings & credits</summary><p>Development audition: select lawfully obtained recordings on this device. Files remain local and are not uploaded. Distribution requires the appropriate rights.</p>{(Object.keys(RECORDINGS) as Recording[]).map(id=><div className="recording" key={id}><a href={RECORDINGS[id].source} target="_blank" rel="noreferrer">{RECORDINGS[id].title}</a><small>{RECORDINGS[id].clearance}</small><label>{id==='andean'?'Select Andean recording':'Select Taquirari recording'}<input type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a" onChange={e=>{const f=e.target.files?.[0];if(f){audio.current.setLocal(id,f);setSelected(p=>({...p,[id]:f.name}));}}}/></label>{selected[id]&&<small>Selected: {selected[id]}</small>}</div>)}</details></div>
+ {!started?<section className="welcome"><div className="sun">✦</div><p>Follow the river through a world of color, nature and wonder. Every discovery brings you a little closer to home.</p><button className="gold" onClick={reset}>Begin the journey →</button><p className="hint">Enable sound to hear the selected recording. If it is unavailable, the game remains playable with puzzle cues.</p></section>:<>
  <section className="stage"><div className="status"><span>{jungle||chapter?'01 · THE SINGING JUNGLE':view.scene==='water'?'02 · EMERALD WATERS — PREVIEW':'JOURNEY CONTINUES'}</span><span>{jungle||chapter?'Song '+view.notes.length+'/3 · Grove '+(view.restored?'✓':'—'):'Pearls '+view.pearls.length+'/3'}</span></div>
  <canvas ref={canvas} width={480} height={270} aria-label="Tropical adventure game world" data-scene={view.scene} data-x={Math.round(view.player.x)} data-y={Math.round(view.player.y)}/>
  </section><section className="dialogue" aria-live="polite"><span>✦ THE RIVER WHISPERS</span><p>{view.message}</p></section>

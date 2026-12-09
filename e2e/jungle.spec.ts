@@ -46,3 +46,13 @@ test('mobile viewport and touch cancellation',async({browser},testInfo)=>{
  expect(await page.locator('canvas').getAttribute('data-x')).toBe(x);
  await page.screenshot({path:testInfo.outputPath('mobile-jungle.png')});await context.close();
 });
+
+// Generated silent PCM fixture exercises recorded-audio playback without third-party assets.
+test('local soundtrack selection starts playback and can mute',async({page})=>{
+ await page.goto('/');await page.getByText('Soundtrack recordings & credits').click();
+ const wav=Buffer.alloc(44+16000);wav.write('RIFF',0);wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(8000,24);wav.writeUInt32LE(16000,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(16000,40);
+ await page.getByLabel('Select Andean recording').setInputFiles({name:'local-test.wav',mimeType:'audio/wav',buffer:wav});
+ await page.getByRole('button',{name:'Enable sound'}).click();
+ await expect(page.getByRole('status')).toHaveText('Playing: Flute of the Andean Wind');
+ await page.getByRole('button',{name:'Sound on'}).click();await expect(page.getByRole('status')).toHaveText('Sound off');
+});

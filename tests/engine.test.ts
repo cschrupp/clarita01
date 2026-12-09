@@ -2,7 +2,8 @@ import {describe,it,expect} from 'vitest';
 import {initial,move,interact,sing,paint,BIRD,PENCIL,GROVE,PIER,HOME,PEARLS,SONG,LAND} from '../src/game/engine';
 import {camera,solidAt,slide,SPAWN,HOUSE,GATE} from '../src/game/world';
 import {Input} from '../src/game/input';
-import {NOTES,SCORES,trackFor} from '../src/game/audio';
+import {NOTES,trackFor} from '../src/game/audio';
+import {RECORDINGS,recordingFor} from '../src/game/soundtrack';
 const ready=()=>({...initial(),gate:true,hasPencil:true,restored:true,player:{...PIER}});
 const water=()=>interact(interact(ready()));
 describe('Baseline gameplay behaviors with expanded world',()=>{
@@ -34,5 +35,5 @@ describe('S02 color restoration and music contracts',()=>{
  it('restores grove once and keeps it open',()=>{const s=paint({...initial(),hasPencil:true,player:GROVE});expect(s.restored).toBe(true);expect(s.events).toEqual(['restore']);expect(paint(s).events).toEqual([]);});
  it('song alone does not finish the chapter',()=>{expect(interact({...initial(),gate:true,player:PIER}).scene).toBe('jungle');});
  it('replaying bird after success preserves song',()=>{let s=interact({...initial(),player:BIRD});for(const n of SONG)s=sing(s,n);expect(interact(s).notes).toEqual(SONG);expect(interact(s).events).toEqual(['song']);});
- it('music contains distinct scene arrangements and an audible three-note mapping',()=>{expect(trackFor('jungle')).toBe('jungle');expect(trackFor('water')).toBe('water');expect(trackFor('chapter')).toBe('home');expect(new Set(SONG.map(n=>NOTES[n])).size).toBe(3);expect(SCORES.jungle.bpm).toBeGreaterThan(SCORES.title.bpm);for(const score of Object.values(SCORES)){expect(score.lead).toHaveLength(32);expect(score.bass).toHaveLength(8);}});
+ it('music contains distinct scene arrangements and an audible three-note mapping',()=>{expect(trackFor('jungle')).toBe('jungle');expect(trackFor('water')).toBe('water');expect(trackFor('chapter')).toBe('home');expect(new Set(SONG.map(n=>NOTES[n])).size).toBe(3);expect(recordingFor('title')).toBe('andean');expect(recordingFor('water')).toBe('andean');expect(recordingFor('home')).toBe('andean');expect(recordingFor('jungle')).toBe('taquirari');expect(RECORDINGS.taquirari.clearance).toContain('permission pending');});
 });
