@@ -17,13 +17,14 @@ export default function App(){
  const [musicStatus,setMusicStatus]=useState('Sound off');
  const [selected,setSelected]=useState<Partial<Record<Recording,string>>>({});
  const world=useRef<State>(initial()),canvas=useRef<HTMLCanvasElement>(null),input=useRef(new Input()),audio=useRef(new AudioDirector());
+ const replayRef=useRef(false);replayRef.current=!!replay;
  const publish=()=>setView({...world.current});
  function apply(next:State){
-  const before=world.current.scene;world.current=next;
+  const before=world.current.scene;if(next.panel||before!==next.scene)input.current.clear();world.current=next;
   if(before!==next.scene)audio.current.setTrack(trackFor(next.scene));
-  next.events.forEach(e=>audio.current.event(e));publish();
+  next.events.forEach(e=>audio.current.event(e,next.birdRound));publish();
  }
- const action=()=>{if(world.current.panel||replay)return;apply(interact(world.current));};
+ const action=()=>{if(world.current.panel||replayRef.current)return;apply(interact(world.current));};
  const color=()=>apply(paint(world.current));
  const playNote=(n:Note)=>{audio.current.note(n);apply(sing(world.current,n));};
  async function toggleSound(){const next=!audio.current.active;await audio.current.setEnabled(next);setSound(audio.current.active);}
@@ -35,12 +36,12 @@ export default function App(){
   let id=0,last=0,acc=0,uiClock=0;
   const clear=()=>{input.current.clear();last=0;acc=0;};
   function frame(now:number){
-   if(document.hidden){clear();id=requestAnimationFrame(frame);return;}
+   if(document.hidden||replayRef.current){clear();id=requestAnimationFrame(frame);return;}
    const dt=last?Math.min((now-last)/1000,.1):0;last=now;acc+=dt;uiClock+=dt;
    const v=input.current.vector();while(acc>=STEP){const next=move(world.current,v,STEP);next.events.forEach(e=>audio.current.event(e));world.current=next;acc-=STEP;}
    render(context!,world.current);if(uiClock>=.12){publish();uiClock=0;}id=requestAnimationFrame(frame);
   }
-  function down(e:KeyboardEvent){const k=normalizeKey(e.key);if(e.target instanceof HTMLInputElement||world.current.panel)return;if(input.current.press('key:'+e.code,k)){e.preventDefault();return;}if(e.repeat)return;if(k==='e'||(k==='Enter'&&!(e.target instanceof HTMLButtonElement))){e.preventDefault();action();}else if(k==='c'){e.preventDefault();color();}}
+  function down(e:KeyboardEvent){const k=normalizeKey(e.key);if(e.target instanceof HTMLInputElement||world.current.panel||replayRef.current||world.current.scene==='chapter'||world.current.scene==='waterReward')return;if(input.current.press('key:'+e.code,k)){e.preventDefault();return;}if(e.repeat)return;if(k==='e'||(k==='Enter'&&!(e.target instanceof HTMLButtonElement))){e.preventDefault();action();}else if(k==='c'){e.preventDefault();color();}}
   function up(e:KeyboardEvent){input.current.release('key:'+e.code);}
   window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',clear);document.addEventListener('visibilitychange',clear);id=requestAnimationFrame(frame);
   return()=>{cancelAnimationFrame(id);window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',clear);document.removeEventListener('visibilitychange',clear);clear();};
@@ -52,8 +53,8 @@ export default function App(){
  <section className="stage"><div className="status"><span>{jungle||chapter?'01 · THE SINGING JUNGLE':water?'02 · EMERALD WATERS':river?'RIVER JOURNEY':'JOURNEY CONTINUES'}</span><span>{jungle||chapter?'Song '+(view.gate?'✓':view.notes.length+'/'+answerFor(view.birdRound).length)+' · Grove '+(view.restored?'✓':'—'):river?'Docks · '+view.journal.length+'/2':'Pearls '+view.pearls.length+'/3'}</span></div>
  <canvas ref={canvas} width={480} height={270} aria-label="Tropical adventure game world" data-scene={view.scene} data-x={Math.round(view.player.x)} data-y={Math.round(view.player.y)}/>
  </section><section className="dialogue" aria-live="polite"><span>✦ THE RIVER WHISPERS</span><p>{view.message}</p></section>
- {jungle&&view.heard&&!view.gate&&!view.panel&&<div className="notes" aria-label="Bird song puzzle"><span>{view.birdRound===0?'Greeting · 4 notes':'Duet · 6 notes'}</span>{notes.map(n=><button key={n} className={'note '+n} onClick={()=>playNote(n)}>{n.toUpperCase()}</button>)}<button onClick={()=>audio.current.bird()}>Replay song</button><button onClick={()=>setBirdHint(!birdHint)}>{birdHint?'Hide answer hint':'Show answer hint'}</button>{birdHint&&<p className="bird-hint">{answerFor(view.birdRound).join(' · ').toUpperCase()}</p>}</div>}
- {view.journal.length>0&&<section className="journal"><span>YOUR TRAVEL JOURNAL · {view.journal.length} / 6</span><p>The Singing Jungle — The first color of home.</p>{view.journal.includes('water')&&<p>Emerald Waters — The river carries our memories.</p>}{view.shellFound&&<small>Secret shell discovered. </small>}<small>Family-approved poem and photographs will be added later.</small><div className="puzzle-buttons">{view.journal.map(id=><button key={id} onClick={()=>{input.current.clear();setReplay({chapter:id as Chapter,step:'poem'});}}>Read {id==='jungle'?'jungle':'water'} memory</button>)}</div></section>}
+ {jungle&&view.heard&&!view.gate&&!view.panel&&<div className="notes" aria-label="Bird song puzzle"><span>{view.birdRound===0?'Greeting · 4 notes':'Duet · 6 notes'}</span>{notes.map(n=><button key={n} className={'note '+n} onClick={()=>playNote(n)}>{n.toUpperCase()}</button>)}<button onClick={()=>audio.current.bird(view.birdRound)}>Replay song</button><button onClick={()=>setBirdHint(!birdHint)}>{birdHint?'Hide answer hint':'Show answer hint'}</button>{birdHint&&<p className="bird-hint">{answerFor(view.birdRound).join(' · ').toUpperCase()}</p>}</div>}
+ {view.journal.length>0&&<section className="journal"><span>YOUR TRAVEL JOURNAL · {view.journal.length} / 6</span><p>The Singing Jungle — The first color of home.</p>{view.journal.includes('water')&&<p>Emerald Waters — The river carries our memories.</p>}{view.shellFound&&<small>Secret shell discovered. </small>}<small>Family-approved poem and photographs will be added later.</small><div className="puzzle-buttons">{view.journal.map(id=><button disabled={reward||!!view.panel||!!replay} key={id} onClick={()=>{input.current.clear();setReplay({chapter:id as Chapter,step:'poem'});}}>Read {id==='jungle'?'jungle':'water'} memory</button>)}</div></section>}
  {view.panel?<PuzzlePanel key={view.panel} kind={view.panel} p={view.puzzles} onAction={n=>apply(puzzleAction(world.current,n))} onClose={()=>apply(closePuzzle(world.current))}/>:replay?<RewardPanel chapter={replay.chapter} step={replay.step} replay onContinue={()=>replay.step==='poem'?setReplay({...replay,step:'memories'}):setReplay(null)}/>:reward?<RewardPanel chapter={chapter?'jungle':'water'} step={view.rewardStep} onContinue={()=>apply(advanceReward(world.current))}/>:finished?<div className="finish"><h3>Wonderful, Clarita!</h3><p>Two chapters complete. The Rain Garden awaits.</p><button onClick={reset}>Explore again</button></div>:<div className="controls"><div className="dpad">{directions.map(([k,label])=><button key={k} aria-label={k} onPointerDown={e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);input.current.press('pointer:'+e.pointerId,k);}} onPointerUp={e=>input.current.release('pointer:'+e.pointerId)} onPointerCancel={e=>input.current.release('pointer:'+e.pointerId)} onLostPointerCapture={e=>input.current.release('pointer:'+e.pointerId)}>{label}</button>)}</div><div className="actions"><button className="gold" onClick={action}>Interact · E</button>{(jungle||water)&&<button className="pencil" disabled={jungle?!view.hasPencil:!view.hasBlue} onClick={color}>{jungle?'Green':'Blue'} pencil · C</button>}</div></div>}
  <p className="hint">Arrow keys / WASD · E interact · C color · touch controls available</p>
  <button className="reset" onClick={title}>Return to title</button></>}

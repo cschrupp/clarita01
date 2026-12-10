@@ -5,7 +5,7 @@ export type Direction=0|1|2|3;
 export const MIRROR_POINTS=[[2,3],[2,1],[4,1]] as const;
 export const LIGHT_TARGET=[4,3] as const;
 export type PuzzleState={mirrors:boolean[];sunlit:boolean;bridge:number[];bridgeBuilt:boolean;valves:number[];flowSolved:boolean;shells:number[];harmonySolved:boolean;discovery:boolean;treehouse:boolean};
-export const freshPuzzles=():PuzzleState=>({mirrors:[false,true,false],sunlit:false,bridge:[],bridgeBuilt:false,valves:[0,0],flowSolved:false,shells:[0,0,0],harmonySolved:false,discovery:false,treehouse:false});
+export const freshPuzzles=():PuzzleState=>({mirrors:[false,false,true],sunlit:false,bridge:[],bridgeBuilt:false,valves:[0,0],flowSolved:false,shells:[0,0,0],harmonySolved:false,discovery:false,treehouse:false});
 export function traceLight(mirrors:boolean[]){
  let x=0,y=3,d:Direction=0;const points:[[number,number],...[number,number][]]=[[x,y]];
  const dirs=[[1,0],[0,1],[-1,0],[0,-1]];

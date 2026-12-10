@@ -1,4 +1,4 @@
-import {type Note,type Scene,type GameEvent} from './engine';
+import {answerFor,type Note,type Scene,type GameEvent} from './engine';
 import {BIRD_PERFORMANCE,performanceDuration} from './puzzles';
 import {RECORDINGS,recordingFor,type Track,type Recording} from './soundtrack';
 export type {Track} from './soundtrack';
@@ -80,8 +80,8 @@ export class AudioDirector{
   notes.forEach((n,i)=>this.tone(n,t+i*spacing,spacing*.88));
  }
  note(n:Note){this.play([NOTES[n]],.23);}
- bird(){if(!this.ctx||!this.enabled||!this.visible||this.ctx.state!=='running')return;this.stopEffects();let t=this.ctx.currentTime+.02;if(this.music){const g=this.music.gain;g.cancelScheduledValues(t);g.setTargetAtTime(.035,t,.05);g.setTargetAtTime(.8,t+performanceDuration,.25);}for(const n of BIRD_PERFORMANCE){this.tone(n.pitch,t,n.duration,true);this.tone(n.pitch,t+.065,n.duration*.75,true);t+=n.duration+n.gap;}}
- event(e:GameEvent){if(e==='song')this.bird();else if(e==='restore'||e==='chapter'||e==='finish')this.play([67,72,76,79],.15);else if(e==='pencil'||e==='pearl'||e==='shell')this.play([72,76],.13);else if(e==='wrong')this.play([64,62],.15);}
+ bird(round=0){if(!this.ctx||!this.enabled||!this.visible||this.ctx.state!=='running')return;this.stopEffects();let t=this.ctx.currentTime+.02;const call=answerFor(round).map(n=>({pitch:NOTES[n],duration:.38,gap:.15}));if(this.music){const g=this.music.gain;g.cancelScheduledValues(t);g.setTargetAtTime(.035,t,.05);g.setTargetAtTime(.8,t+performanceDuration+call.length*.53+.25,.25);}for(const n of [...BIRD_PERFORMANCE,...call]){this.tone(n.pitch,t,n.duration,true);this.tone(n.pitch,t+.065,n.duration*.75,true);t+=n.duration+n.gap;}}
+ event(e:GameEvent,round=0){if(e==='song')this.bird(round);else if(e==='restore'||e==='chapter'||e==='finish')this.play([67,72,76,79],.15);else if(e==='pencil'||e==='pearl'||e==='shell')this.play([72,76],.13);else if(e==='wrong')this.play([64,62],.15);}
  close(){
   this.revision++;this.enabled=false;this.player?.pause();if(this.player){this.player.removeAttribute('src');this.player.load();}
   this.stopEffects();this.source?.disconnect();if(this.ctx)void this.ctx.close().catch(()=>{});

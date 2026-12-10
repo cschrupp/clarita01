@@ -40,11 +40,11 @@ export function interact(s:State):State{
  if(id==='grove')return {...s,events:[],message:s.restored?'The grove is alive again!':s.hasPencil?'Use your green pencil (C) to restore the grove.':'Find the green pencil near the coconut path first.'};
  if(id==='pier'){
  if(!s.gate||!s.restored||!s.puzzles.bridgeBuilt)return {...s,events:[],message:!s.gate?'The river is waiting for the bird song.':'Restore the grove and build the living bridge first.'};
- return {...s,scene:'chapter',walking:false,rewardStep:'poem',events:['chapter'],message:'You restored the jungle and found its song. Your first journal page is ready!'};
+ return {...s,scene:'chapter',walking:false,rewardStep:'poem',events:['chapter'],message:'You restored the jungle and found its song. Discover your first poem fragment.'};
  }
  return {...s,events:[],message:'Explore the jungle; look for the bird, pencil, faded grove and pier.'};
  }
- if(s.scene==='chapter'||s.scene==='waterReward')return advanceReward(s);
+ if(s.scene==='chapter'||s.scene==='waterReward')return {...s,events:[]};
  if(s.scene==='river'){
   if(closeTo(s.player,DIVE,36))return {...s,scene:'water',player:{...WATER_START},velocity:{x:0,y:0},facing:'right',events:['dive'],message:'Swim freely. Find the blue pencil, restore the water plants and recover three pearls.'};
   if(closeTo(s.player,NEXT_DOCK,34)){
@@ -85,7 +85,7 @@ export function sing(s:State,note:Note):State{
  const answer=answerFor(s.birdRound);
  if(answer[s.notes.length]!==note)return {...s,notes:[],events:['wrong'],message:'Try again. Replay the bird or reveal the visual hint.'};
  const notes=[...s.notes,note];
- if(notes.length===answer.length&&s.birdRound===0)return {...s,notes:[],birdRound:1,events:['correct'],message:'Greeting complete! Answer the six-note duet.'};
+ if(notes.length===answer.length&&s.birdRound===0)return {...s,notes:[],birdRound:1,birdStart:s.time,events:['song'],message:'Greeting complete! Answer the six-note duet.'};
  const gate=notes.length===answer.length;
  return {...s,notes,gate,events:['correct'],message:gate?'The bird song is complete! Restore the grove and discover the temple clue.':'Beautiful! Continue the song.'};
 }
