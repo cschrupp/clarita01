@@ -53,7 +53,7 @@ test('mobile viewport and touch cancellation',async({browser},testInfo)=>{
  const page=await context.newPage();await page.goto('/');
  await page.getByRole('button',{name:'Begin the journey'}).tap();
  const b=page.getByRole('button',{name:'ArrowRight',exact:true});
- const box=await b.boundingBox();expect(box).not.toBeNull();
+ await b.scrollIntoViewIfNeeded();const box=await b.boundingBox();expect(box).not.toBeNull();expect(box!.y).toBeGreaterThanOrEqual(0);expect(box!.y+box!.height).toBeLessThanOrEqual(844);
  const session=await context.newCDPSession(page);
  await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box!.x+box!.width/2,y:box!.y+box!.height/2,id:0}]});
  await expect.poll(async()=>Number(await page.locator('canvas').getAttribute('data-x'))).toBeGreaterThan(50);
