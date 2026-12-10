@@ -29,6 +29,7 @@ export function move(s:State,input:Vec,dt=STEP):State{
 export function interact(s:State):State{
  if(s.scene==='jungle'){
  const id=nearby(s.player);
+ if(id==='house')return {...s,events:[],message:'The little house feels familiar. Its windows face the forest, as though waiting for the birds to sing again. The river must know the way to the rest of the story.'};
  if(id==='bird')return {...s,heard:true,birdStart:s.time,notes:s.gate?s.notes:[],events:['song'],message:s.gate?'The bird sings again for you!':s.birdRound===0?'Listen to the forest song, then answer the four-note greeting.':'Listen again and answer the six-note duet.'};
  if(id==='temple')return {...s,panel:'mirrors',events:[],message:'This flower remembers the old bridge. Guide sunlight to its petals so it can awaken and show you how the vines once grew.'};
  if(id==='bridge'){if(!canBridge(s.puzzles,s.hasPencil,s.restored))return {...s,events:[],message:'Restore the grove with the green pencil and discover the temple clue first.'};return {...s,panel:'bridge',events:[],message:'The animals used to cross here. Follow the flower’s pattern to weave the living vines and reconnect the forest.'};}

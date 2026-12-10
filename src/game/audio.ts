@@ -19,6 +19,11 @@ export class AudioDirector{
  private effectNodes=new Set<OscillatorNode>();
  private answerEnd=0;private monkeySource:AudioBufferSourceNode|null=null;private monkeyBuffer:AudioBuffer|null=null;private monkeyLoad:Promise<AudioBuffer|null>|null=null;private cueRevision=0;
  onStatus:(message:string)=>void=()=>{};
+ onListening:(active:boolean)=>void=()=>{};
+ private listeningTimer:number|null=null;
+ private listening=false;
+ get isListening(){return this.listening;}
+ private listeningState(active:boolean,seconds=0){if(this.listeningTimer!==null)window.clearTimeout(this.listeningTimer);this.listeningTimer=null;this.listening=active;this.onListening(active);if(active)this.listeningTimer=window.setTimeout(()=>this.listeningState(false),Math.ceil(seconds*1000));}
  get active(){return this.enabled;}
  private init(){
   if(this.ctx)return;
@@ -65,7 +70,7 @@ export class AudioDirector{
  }
  private async loadMonkey(ctx:AudioContext){try{const embedded=document.getElementById('embedded-monkey')?.textContent?.trim();const url=embedded||new URL('sfx/capuchin.mp3',document.baseURI).href;const response=await fetch(url);if(!response.ok)throw Error('missing');const b=await ctx.decodeAudioData(await response.arrayBuffer());if(this.ctx===ctx)this.monkeyBuffer=b;return b;}catch{return null;}}
  private stopEffects(){
-  this.cueRevision++;this.answerEnd=0;if(this.monkeySource){try{this.monkeySource.stop();}catch{}this.monkeySource=null;}
+  this.listeningState(false);this.cueRevision++;this.answerEnd=0;if(this.monkeySource){try{this.monkeySource.stop();}catch{}this.monkeySource=null;}
   for(const o of this.effectNodes){try{o.stop();}catch{}}this.effectNodes.clear();
   if(this.ctx&&this.music){const t=this.ctx.currentTime;this.music.gain.cancelScheduledValues(t);this.music.gain.setTargetAtTime(.8,t,.04);}
  }
@@ -85,9 +90,9 @@ export class AudioDirector{
  }
  private duck(until:number){if(!this.ctx||!this.music)return;const t=this.ctx.currentTime,g=this.music.gain;g.cancelScheduledValues(t);g.setTargetAtTime(.045,t,.035);g.setTargetAtTime(.8,until+.08,.18);}
  private voice(n:{pitch:number;duration:number},t:number){this.tone(n.pitch,t,n.duration,true);this.tone(n.pitch,t+.065,n.duration*.75,true);}
- note(n:Note){if(!this.ctx||!this.enabled||!this.visible||this.ctx.state!=='running')return;const v=answerVoice(n),t=Math.max(this.ctx.currentTime+.02,this.answerEnd);this.voice(v,t);this.answerEnd=t+v.duration+v.gap;this.duck(this.answerEnd);}
+ note(n:Note){if(this.listening||!this.ctx||!this.enabled||!this.visible||this.ctx.state!=='running')return;const v=answerVoice(n),t=Math.max(this.ctx.currentTime+.02,this.answerEnd);this.voice(v,t);this.answerEnd=t+v.duration+v.gap;this.duck(this.answerEnd);}
  async monkey(){if(!this.ctx||!this.enabled||!this.visible||this.ctx.state!=='running')return;this.stopEffects();const revision=this.cueRevision,ctx=this.ctx;const b=this.monkeyBuffer||await this.monkeyLoad;if(revision!==this.cueRevision||ctx!==this.ctx||!this.enabled||!this.visible)return;const t=ctx.currentTime+.02;if(b&&this.effects){const source=ctx.createBufferSource();source.buffer=b;source.connect(this.effects);this.monkeySource=source;source.onended=()=>{source.disconnect();if(this.monkeySource===source)this.monkeySource=null;};const duration=Math.min(4,b.duration);this.duck(t+duration);source.start(t,0,duration);}else{this.duck(t+1.5);for(let i=0;i<5;i++){const o=ctx.createOscillator(),g=ctx.createGain(),start=t+i*.22;o.type='triangle';o.frequency.setValueAtTime(730+i%2*220,start);o.frequency.exponentialRampToValueAtTime(420+i%2*150,start+.15);g.gain.setValueAtTime(.0001,start);g.gain.linearRampToValueAtTime(.12,start+.018);g.gain.exponentialRampToValueAtTime(.0001,start+.18);o.connect(g);g.connect(this.effects!);this.effectNodes.add(o);o.onended=()=>{this.effectNodes.delete(o);o.disconnect();g.disconnect();};o.start(start);o.stop(start+.19);}}}
- bird(round=0,afterAnswer=false){if(!this.ctx||!this.enabled||!this.visible||this.ctx.state!=='running')return;if(!afterAnswer)this.stopEffects();let t=Math.max(this.ctx.currentTime+.02,this.answerEnd);const call=answerFor(round).map(answerVoice);this.duck(t+performanceDuration+answerDuration(answerFor(round)));for(const n of [...BIRD_PERFORMANCE,...call]){this.voice(n,t);t+=n.duration+n.gap;}this.answerEnd=t;}
+ bird(round=0,afterAnswer=false){if(!this.ctx||!this.enabled||!this.visible||this.ctx.state!=='running')return;if(!afterAnswer)this.stopEffects();let t=Math.max(this.ctx.currentTime+.02,this.answerEnd);const call=answerFor(round).map(answerVoice);this.duck(t+performanceDuration+answerDuration(answerFor(round)));for(const n of [...BIRD_PERFORMANCE,...call]){this.voice(n,t);t+=n.duration+n.gap;}this.answerEnd=t;this.listeningState(true,Math.max(0,t-this.ctx.currentTime));}
  event(e:GameEvent,round=0){if(e==='song')this.bird(round,round===1&&this.answerEnd>0);else if(e==='monkey')void this.monkey();else if(e==='restore'||e==='chapter'||e==='finish')this.play([67,72,76,79],.15);else if(e==='pencil'||e==='pearl'||e==='shell')this.play([72,76],.13);else if(e==='wrong'){/* keep the chosen answer note audible; the dialogue supplies retry feedback */}}
  close(){
   this.revision++;this.enabled=false;this.player?.pause();if(this.player){this.player.removeAttribute('src');this.player.load();}

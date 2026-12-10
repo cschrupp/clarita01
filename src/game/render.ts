@@ -76,9 +76,9 @@ function water(c:C,s:State){
  label(c,s.reefRestored?'LIVING WATER PLANTS':'FADED WATER PLANTS',AQUATIC_GROVE.x-46,AQUATIC_GROVE.y-25);
  if(!s.hasBlue){r(c,BLUE.x-8,BLUE.y-3,16,6,'#58b7e7');r(c,BLUE.x+8,BLUE.y-2,4,4,'#f4d39b');label(c,'BLUE PENCIL',BLUE.x-30,BLUE.y-13);}
  if(!s.shellFound){oval(c,SHELL.x,SHELL.y,8,6,'#f2c7a1');for(let i=0;i<3;i++)r(c,SHELL.x-4+i*3,SHELL.y-4,1,7,'#b77c6b');label(c,'SECRET SHELL',SHELL.x-30,SHELL.y-12);}
- for(let i=0;i<22;i++){const x=(i*72+s.time*(10+i%3*3))%990-15,y=30+i*29%280+Math.sin(s.time+i)*4;r(c,x,y,13,5,['#f4b673','#8cdbd6','#e58c9d'][i%3]);r(c,x-4,y-2,4,9,'#f9cf89');r(c,x+10,y+1,1,1,'#244557');}
+ for(let i=0;i<(s.puzzles.harmonySolved?22:8);i++){const x=s.puzzles.harmonySolved?700+(i*27+s.time*(12+i%3*3))%248:(i*72+s.time*(10+i%3*3))%540-15,y=s.puzzles.harmonySolved?80+i*29%110+Math.sin(s.time+i)*4:30+i*29%280+Math.sin(s.time+i)*4;r(c,x,y,13,5,['#f4b673','#8cdbd6','#e58c9d'][i%3]);r(c,x-4,y-2,4,9,'#f9cf89');r(c,x+10,y+1,1,1,'#244557');}
  for(let i=0;i<35;i++){const x=12+i*29,y=340-((s.time*(9+i%4)+i*17)%320);c.strokeStyle='#8cdad2';c.strokeRect(Math.round(x),Math.round(y),3,3);}
- oval(c,FISH.x,FISH.y-9,9,5,'#ffc66e');label(c,'FRIENDLY FISH',FISH.x-36,FISH.y-18);r(c,VALVES.x-18,VALVES.y-12,36,24,'#476e68');label(c,'CURRENT SLUICES',VALVES.x-42,VALVES.y-18);for(let i=0;i<3;i++)oval(c,RESONANCE.x-12+i*12,RESONANCE.y-8,6,7,'#ddb0a1');label(c,'RESONANT SHELLS',RESONANCE.x-44,RESONANCE.y-22);
+ if(!s.puzzles.harmonySolved){oval(c,FISH.x,FISH.y-9,9,5,'#ffc66e');label(c,'FRIENDLY FISH',FISH.x-36,FISH.y-18);}else{oval(c,RESONANCE.x+32,RESONANCE.y+18,9,5,'#ffc66e');label(c,'FISH REUNITED',RESONANCE.x-25,RESONANCE.y+35);}r(c,VALVES.x-18,VALVES.y-12,36,24,'#476e68');label(c,'CURRENT SLUICES',VALVES.x-42,VALVES.y-18);for(let i=0;i<3;i++)oval(c,RESONANCE.x-12+i*12,RESONANCE.y-8,6,7,'#ddb0a1');label(c,'RESONANT SHELLS',RESONANCE.x-44,RESONANCE.y-22);
  PEARLS.forEach((p,i)=>{if(!s.pearls.includes(i)){oval(c,p.x,p.y,10,10,'#237a92');oval(c,p.x,p.y,6,6,'#fff0b4');r(c,p.x-1,p.y-3,3,3,'#fff');}});
  const {x,y}=HOME;r(c,x-15,y-25,30,7,'#cba16e');r(c,x-15,y-18,6,34,'#cba16e');r(c,x+9,y-18,6,34,'#cba16e');r(c,x-9,y-18,18,34,s.pearls.length===3&&s.reefRestored?'#a4e7d2':'#264d70');label(c,'RIVER ARCH',x-28,y-30);
  swimmer(c,s.player,s);c.restore();label(c,'EMERALD WATERS · PEARLS '+s.pearls.length+'/3',12,17);

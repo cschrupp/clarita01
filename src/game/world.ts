@@ -10,7 +10,7 @@ export const ROCKS:Rect[]=[{x:350,y:304,w:48,h:32},{x:465,y:52,w:48,h:32},{x:770
 const baseSolids:Rect[]=[HOUSE,...ROCKS,...TREES.map(p=>({x:p.x-9,y:p.y-8,w:18,h:18})),{x:640,y:0,w:32,h:208},{x:640,y:288,w:32,h:192}];
 export const GATE:Rect={x:640,y:208,w:32,h:80};
 export const entities=[
- {id:'bird',point:BIRD,radius:28},{id:'pencil',point:PENCIL,radius:26},{id:'grove',point:GROVE,radius:32},{id:'pier',point:PIER,radius:30},{id:'temple',point:TEMPLE,radius:30},{id:'bridge',point:BRIDGE,radius:30},{id:'monkey',point:MONKEY,radius:30},{id:'treehouse',point:TREEHOUSE,radius:30}
+ {id:'bird',point:BIRD,radius:28},{id:'pencil',point:PENCIL,radius:26},{id:'grove',point:GROVE,radius:32},{id:'pier',point:PIER,radius:30},{id:'temple',point:TEMPLE,radius:30},{id:'bridge',point:BRIDGE,radius:30},{id:'monkey',point:MONKEY,radius:30},{id:'treehouse',point:TREEHOUSE,radius:30},{id:'house',point:{x:280,y:126},radius:27}
 ] as const;
 export const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v));
 export const distance=(a:Vec,b:Vec)=>Math.hypot(a.x-b.x,a.y-b.y);
