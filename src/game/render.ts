@@ -38,7 +38,7 @@ function jungle(c:C,s:State){
  if(!s.hasPencil){const q=PENCIL;r(c,q.x-7,q.y-2,16,6,'#d2aa68');r(c,q.x-6,q.y-2,12,6,'#72ca68');r(c,q.x+5,q.y-1,3,4,'#f3e1b7');r(c,q.x+9,q.y,2,2,'#335b3a');label(c,'GREEN PENCIL',q.x-33,q.y-16);}
  const b=BIRD,wing=Math.floor(s.time*5)%2;oval(c,b.x,b.y-5,10,7,'#204c3b');oval(c,b.x-2,b.y-7,7,7,'#62bd89');oval(c,b.x+4,b.y-10,4,4,'#ffe38b');r(c,b.x+7,b.y-10,5,2,'#ec9d4a');r(c,b.x-8,b.y-4-wing*3,6,5,'#3b8157');label(c,'SINGING BIRD',b.x-34,b.y-22);
  const mx=MONKEY.x+Math.sin(s.time*.9)*12,my=MONKEY.y;oval(c,mx,my,8,8,'#86563a');oval(c,mx,my-5,5,5,'#d9a779');r(c,mx-3,my-6,1,1,'#493a2b');r(c,mx+2,my-6,1,1,'#493a2b');
- label(c,'MONKEY',MONKEY.x-15,MONKEY.y-15);
+ label(c,'MONKEY',MONKEY.x-15,MONKEY.y-15);if(s.monkeyClue){r(c,mx-12,my-21,2,5,'#f7d381');r(c,mx+12,my-21,2,5,'#f7d381');}
  if(s.time-s.birdStart<10.5){for(let i=0;i<4;i++){c.font='bold 13px monospace';c.fillStyle=['#f9dc7c','#94d99c','#a1dded'][i%3];c.fillText('♪',b.x-16+i*10,b.y-25-((s.time*12+i*9)%28));}}
  r(c,TEMPLE.x-22,TEMPLE.y-14,44,28,'#7c8f77');for(let i=0;i<3;i++)r(c,TEMPLE.x-16+i*12,TEMPLE.y-9,8,12,s.puzzles.sunlit?'#ffe498':'#b8d1bc');label(c,'SUN TEMPLE',TEMPLE.x-30,TEMPLE.y-20);
  r(c,BRIDGE.x-12,BRIDGE.y-7,24,14,'#725a43');label(c,s.puzzles.bridgeBuilt?'LIVING BRIDGE':'VINE LOOM',BRIDGE.x-28,BRIDGE.y-15);

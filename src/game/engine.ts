@@ -5,13 +5,13 @@ import {freshPuzzles,setPuzzle,canBridge,nextReward,type Puzzle,type PuzzleState
 export type Scene='jungle'|'chapter'|'river'|'water'|'waterReward'|'complete';
 export type Note='sun'|'leaf'|'sky';
 export type Facing='up'|'down'|'left'|'right';
-export type GameEvent='song'|'pencil'|'restore'|'chapter'|'dive'|'pearl'|'finish'|'wrong'|'correct'|'canoe'|'shell';
+export type GameEvent='song'|'pencil'|'restore'|'chapter'|'dive'|'pearl'|'finish'|'wrong'|'correct'|'canoe'|'shell'|'monkey';
 export type State={scene:Scene;player:Vec;velocity:Vec;time:number;notes:Note[];heard:boolean;gate:boolean;hasPencil:boolean;restored:boolean;hasBlue:boolean;reefRestored:boolean;shellFound:boolean;puzzles:PuzzleState;panel:Puzzle|null;rewardStep:RewardStep;birdRound:number;birdStart:number;monkeyClue:boolean;pearls:number[];journal:string[];message:string;facing:Facing;walking:boolean;events:GameEvent[]};
 export const SONG:Note[]=['leaf','sky','sun','sky'];
 export const DUET:Note[]=['sun','leaf','sky','sun','sky','leaf'];
 export const answerFor=(round:number)=>round===0?SONG:DUET;
 export const STEP=1/60;
-export function initial():State{return {scene:'jungle',player:{...SPAWN},velocity:{x:0,y:0},time:0,notes:[],heard:false,gate:false,hasPencil:false,restored:false,hasBlue:false,reefRestored:false,shellFound:false,puzzles:freshPuzzles(),panel:null,rewardStep:'poem',birdRound:0,birdStart:-100,monkeyClue:false,pearls:[],journal:[],message:'Follow the sandy path to the singing bird. Press E or Interact when close.',facing:'down',walking:false,events:[]};}
+export function initial():State{return {scene:'jungle',player:{...SPAWN},velocity:{x:0,y:0},time:0,notes:[],heard:false,gate:false,hasPencil:false,restored:false,hasBlue:false,reefRestored:false,shellFound:false,puzzles:freshPuzzles(),panel:null,rewardStep:'poem',birdRound:0,birdStart:-100,monkeyClue:false,pearls:[],journal:[],message:'The forest seems familiar, but something is missing. Follow the sandy path to the bird and listen to what it remembers.',facing:'down',walking:false,events:[]};}
 export function move(s:State,input:Vec,dt=STEP):State{
  if(s.scene==='chapter'||s.scene==='waterReward'||s.scene==='complete'||s.panel)return s.events.length?{...s,events:[]}:s;
  dt=Number.isFinite(dt)?clamp(dt,0,.05):0;
@@ -24,19 +24,17 @@ export function move(s:State,input:Vec,dt=STEP):State{
  const {player,velocity}=aquaticStep(s.player,s.velocity,{x,y},dt,t,s.scene,s.reefRestored&&s.puzzles.flowSolved);
  const actualFacing:Facing=Math.abs(velocity.x)>Math.abs(velocity.y)?(velocity.x>0?'right':'left'):Math.abs(velocity.y)>8?(velocity.y>0?'down':'up'):facing;
  if(s.scene==='river')return {...s,player,velocity,time:t,facing:actualFacing,walking:false,events:[]};
- const pearls=[...s.pearls];PEARLS.forEach((p,i)=>{const earned=i===0?s.puzzles.discovery:i===1?s.puzzles.flowSolved:s.puzzles.harmonySolved;if(earned&&distance(player,p)<25&&!pearls.includes(i))pearls.push(i);});
- const found=pearls.length!==s.pearls.length;
- return {...s,time:t,velocity,player,pearls,facing:actualFacing,walking:false,events:found?['pearl']:[],message:found?(pearls.length===3?'All three pearls found! Swim to the glowing arch and interact.':'A pearl of wonder! Keep exploring.'):s.message};
+ return {...s,time:t,velocity,player,facing:actualFacing,walking:false,events:[]};
 }
 export function interact(s:State):State{
  if(s.scene==='jungle'){
  const id=nearby(s.player);
  if(id==='bird')return {...s,heard:true,birdStart:s.time,notes:s.gate?s.notes:[],events:['song'],message:s.gate?'The bird sings again for you!':s.birdRound===0?'Listen to the forest song, then answer the four-note greeting.':'Listen again and answer the six-note duet.'};
- if(id==='temple')return {...s,panel:'mirrors',events:[],message:'Turn the mirrors to guide sunlight into the golden flower.'};
- if(id==='bridge'){if(!canBridge(s.puzzles,s.hasPencil,s.restored))return {...s,events:[],message:'Restore the grove with the green pencil and discover the temple clue first.'};return {...s,panel:'bridge',events:[],message:'Use the sunlight clue to weave three different vine spans.'};}
- if(id==='monkey')return {...s,monkeyClue:true,events:[],message:'The monkey points southwest. Look for the hidden treehouse near the old palms.'};
- if(id==='treehouse'){if(!s.monkeyClue)return {...s,events:[],message:'An old tree. A curious monkey might know its secret.'};return {...s,puzzles:{...s.puzzles,treehouse:true},events:s.puzzles.treehouse?[]:['shell'],message:'You found the hidden treehouse! A secret memory spot.'};}
- if(id==='pencil')return {...s,hasPencil:true,events:s.hasPencil?[]:['pencil'],message:s.hasPencil?'Your green pencil is ready.':'A magical green pencil! Find the faded grove farther east.'};
+ if(id==='temple')return {...s,panel:'mirrors',events:[],message:'This flower remembers the old bridge. Guide sunlight to its petals so it can awaken and show you how the vines once grew.'};
+ if(id==='bridge'){if(!canBridge(s.puzzles,s.hasPencil,s.restored))return {...s,events:[],message:'Restore the grove with the green pencil and discover the temple clue first.'};return {...s,panel:'bridge',events:[],message:'The animals used to cross here. Follow the flower’s pattern to weave the living vines and reconnect the forest.'};}
+ if(id==='monkey')return {...s,monkeyClue:true,events:['monkey'],message:'The little monkey chatters and points southwest. Perhaps its old treehouse holds a memory of the forest before it faded.'};
+ if(id==='treehouse'){if(!s.monkeyClue)return {...s,events:[],message:'An old tree. A curious monkey might know its secret.'};return {...s,puzzles:{...s.puzzles,treehouse:true},events:s.puzzles.treehouse?[]:['shell'],message:'From the little treehouse, the whole forest looks like a childhood drawing. The monkey has shared its favorite place with you.'};}
+ if(id==='pencil')return {...s,hasPencil:true,events:s.hasPencil?[]:['pencil'],message:s.hasPencil?'Your green pencil is ready.':'A green pencil, just like the ones you used to draw with. The faded grove needs its color back.'};
  if(id==='grove')return {...s,events:[],message:s.restored?'The grove is alive again!':s.hasPencil?'Use your green pencil (C) to restore the grove.':'Find the green pencil near the coconut path first.'};
  if(id==='pier'){
  if(!s.gate||!s.restored||!s.puzzles.bridgeBuilt)return {...s,events:[],message:!s.gate?'The river is waiting for the bird song.':'Restore the grove and build the living bridge first.'};
@@ -54,10 +52,10 @@ export function interact(s:State):State{
   return {...s,events:[],message:'Follow the river to a marked dock. No time limit.'};
  }
  if(s.scene==='water'){
-  if(closeTo(s.player,FISH,30)){return {...s,puzzles:{...s.puzzles,discovery:true},pearls:s.pearls.includes(0)?s.pearls:[...s.pearls,0],events:s.pearls.includes(0)?[]:['pearl'],message:'The friendly fish reveals the Pearl of Discovery!'};}
-  if(closeTo(s.player,VALVES,35)){if(!s.reefRestored)return {...s,events:[],message:'Restore the faded water plants before routing the current.'};return {...s,panel:'flow',events:[],message:'Route the current through the two sluices into the east passage.'};}
-  if(closeTo(s.player,RESONANCE,35)){return {...s,panel:'harmony',events:[],message:'Tune the three shells to the sizes of the glowing wave symbols.'};}
-  if(closeTo(s.player,BLUE,26))return {...s,hasBlue:true,events:s.hasBlue?[]:['pencil'],message:'Blue pencil recovered! Restore the faded water plants farther east.'};
+  if(closeTo(s.player,FISH,30)){return {...s,puzzles:{...s.puzzles,discovery:true},pearls:s.pearls.includes(0)?s.pearls:[...s.pearls,0],events:s.pearls.includes(0)?[]:['pearl'],message:'The friendly fish reveals the Pearl of Discovery! It has been searching for its friends since the current stopped flowing.'};}
+  if(closeTo(s.player,VALVES,35)){if(!s.reefRestored)return {...s,events:[],message:'Restore the faded water plants before routing the current.'};return {...s,panel:'flow',events:[],message:'The fish need fresh water to reach their home. Turn the old sluices so the river can flow through the eastern cavern again.'};}
+  if(closeTo(s.player,RESONANCE,35)){return {...s,panel:'harmony',events:[],message:'The shells once called the fish home. Match their waves to bring the river’s song back to life.'};}
+  if(closeTo(s.player,BLUE,34))return {...s,hasBlue:true,events:s.hasBlue?[]:['pencil'],message:'Blue pencil recovered! Restore the faded water plants farther east.'};
   if(closeTo(s.player,AQUATIC_GROVE,35))return {...s,events:[],message:s.reefRestored?'The plants are flourishing.':s.hasBlue?'Use the blue pencil (C) to restore the plants and open the passage.':'Find the blue pencil first.'};
   if(closeTo(s.player,SHELL,28))return {...s,shellFound:true,events:s.shellFound?[]:['shell'],message:'A secret river shell! Listen to its little melody.'};
   if(closeTo(s.player,HOME,35)){
@@ -87,7 +85,7 @@ export function sing(s:State,note:Note):State{
  const notes=[...s.notes,note];
  if(notes.length===answer.length&&s.birdRound===0)return {...s,notes:[],birdRound:1,birdStart:s.time,events:['song'],message:'Greeting complete! Answer the six-note duet.'};
  const gate=notes.length===answer.length;
- return {...s,notes,gate,events:['correct'],message:gate?'The bird song is complete! Restore the grove and discover the temple clue.':'Beautiful! Continue the song.'};
+ return {...s,notes,gate,events:['correct'],message:gate?'The bird song is complete! The bird remembers the little house and the green pencil. Help the forest recover its colors.':'Beautiful! Continue the song.'};
 }
 export function puzzleAction(s:State,index:number):State{
  if(!s.panel)return s;
@@ -99,7 +97,7 @@ export function puzzleAction(s:State,index:number):State{
  const pearls=earned>=0&&!s.pearls.includes(earned)?[...s.pearls,earned]:s.pearls;
  const solved=kind==='mirrors'?puzzles.sunlit:kind==='bridge'?puzzles.bridgeBuilt:kind==='flow'?puzzles.flowSolved:puzzles.harmonySolved;
  const was=kind==='mirrors'?s.puzzles.sunlit:kind==='bridge'?s.puzzles.bridgeBuilt:kind==='flow'?s.puzzles.flowSolved:s.puzzles.harmonySolved;
- return {...s,puzzles,pearls,events:solved&&!was?['restore']:[],message:solved?(kind==='mirrors'?'Sunlight reveals the vine clue: medium, long, short.':kind==='bridge'?'The living bridge is ready. Cross to the river!':kind==='flow'?'Current redirected! Pearl of Flow recovered; the passage is open.':'The shells resonate! Pearl of Harmony recovered.'):'Experiment freely. You can retry as often as you like.'};
+ return {...s,puzzles,pearls,events:solved&&!was?['restore']:[],message:solved?(kind==='mirrors'?'Sunlight reveals the vine clue: medium, long, short.':kind==='bridge'?'The living bridge is ready. The forest is connected again, and the river is calling you onward.':kind==='flow'?'Current redirected! Pearl of Flow recovered; the passage is open.':'The shells resonate! The fish can hear their way home. Pearl of Harmony recovered.'):'Experiment freely. You can retry as often as you like.'};
 }
 export function closePuzzle(s:State):State{return {...s,panel:null,events:[]};}
 export function advanceReward(s:State):State{

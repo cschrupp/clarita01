@@ -4,7 +4,7 @@ import {camera,solidAt,slide,SPAWN,HOUSE,GATE,TEMPLE,BRIDGE,MONKEY,TREEHOUSE} fr
 import {Input} from '../src/game/input';
 import {NOTES,trackFor} from '../src/game/audio';
 import {RECORDINGS,recordingFor} from '../src/game/soundtrack';
-import {freshPuzzles,setPuzzle,traceLight,performanceDuration} from '../src/game/puzzles';
+import {freshPuzzles,setPuzzle,traceLight,performanceDuration,answerVoice,answerDuration} from '../src/game/puzzles';
 const ready=()=>({...initial(),gate:true,hasPencil:true,restored:true,puzzles:{...freshPuzzles(),sunlit:true,bridgeBuilt:true},player:{...PIER}});
 import {DIVE,NEXT_DOCK,BLUE,AQUATIC_GROVE,SHELL,FISH,VALVES,RESONANCE,WATER_START,aquaticSolid,aquaticStep,aquaticCamera,swimPose} from '../src/game/aquatic';
 const river=()=>advanceReward(advanceReward(interact(ready())));
@@ -59,4 +59,9 @@ describe('v0.5 linked puzzles and reward order',()=>{
  it('monkey clue unlocks optional treehouse',()=>{let s=interact({...initial(),player:TREEHOUSE});expect(s.puzzles.treehouse).toBe(false);s=interact({...s,player:MONKEY});s=interact({...s,player:TREEHOUSE});expect(s.puzzles.treehouse).toBe(true);expect(interact(s).events).toEqual([]);});
  it('bird has extended original performance and two answer phases',()=>{expect(performanceDuration).toBeGreaterThan(9);let s=interact({...initial(),player:BIRD});for(const n of SONG)s=sing(s,n);expect(s.birdRound).toBe(1);expect(s.gate).toBe(false);for(const n of DUET)s=sing(s,n);expect(s.gate).toBe(true);});
  it('interact cannot skip poem or memory reward',()=>{const s=interact(ready());expect(interact(s).rewardStep).toBe('poem');const m=advanceReward(s);expect(interact(m).scene).toBe('chapter');expect(advanceReward(m).journal).toEqual(['jungle']);});
+});
+
+describe('v0.5.1 audio and narrative contract',()=>{
+ it('call and response share sustained note definitions',()=>{for(const n of [...SONG,...DUET]){expect(answerVoice(n).pitch).toBe(NOTES[n]);expect(answerVoice(n).duration).toBeGreaterThan(.6);}expect(answerDuration(DUET)).toBeGreaterThan(4);});
+ it('monkey has an explicit repeatable audio event',()=>{const s=interact({...initial(),player:MONKEY});expect(s.events).toEqual(['monkey']);expect(s.monkeyClue).toBe(true);expect(interact(s).events).toEqual(['monkey']);});
 });

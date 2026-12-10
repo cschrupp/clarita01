@@ -36,8 +36,8 @@ test('keyboard journey from jungle puzzles through both poem rewards',async({pag
  await walk(page,'x',440);await page.keyboard.press('e');await expect(page.locator('canvas')).toHaveAttribute('data-scene','water');
  await walk(page,'x',105);await walk(page,'y',85);await page.keyboard.press('e');await expect(page.getByText('Pearls 1/3',{exact:true})).toBeVisible();
  // Swim below the ceiling rock before crossing toward the blue pencil.
- await walk(page,'y',105);await walk(page,'x',215);await page.keyboard.press('e');await expect(page.getByRole('button',{name:'Blue pencil'})).toBeEnabled();
- await walk(page,'x',415);await walk(page,'y',160);await page.keyboard.press('c');await expect(page.getByText('The blue color returns!',{exact:false})).toBeVisible();
+ await walk(page,'y',105);await walk(page,'x',215);await walk(page,'y',85);await page.keyboard.press('e');await expect(page.getByRole('button',{name:'Blue pencil'})).toBeEnabled();
+ await walk(page,'y',92);await walk(page,'x',415);await walk(page,'y',160);await page.keyboard.press('c');await expect(page.getByText('The blue color returns!',{exact:false})).toBeVisible();
  await walk(page,'y',250);await walk(page,'x',320);await page.keyboard.press('e');
  await expect(page.getByRole('heading',{name:'Pearl of Flow'})).toBeVisible();await button('Turn sluice 1').click();await button('Turn sluice 2').click();await button('Turn sluice 2').click();await close();
  await walk(page,'x',415);await walk(page,'y',160);await walk(page,'x',675);await walk(page,'y',116);await walk(page,'x',795);await page.keyboard.press('e');

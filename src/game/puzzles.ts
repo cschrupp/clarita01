@@ -32,3 +32,8 @@ export const BIRD_PERFORMANCE:MelodyNote[]=[
  {pitch:67,duration:.65,gap:.08},{pitch:69,duration:.32,gap:.04},{pitch:72,duration:.8,gap:.08},{pitch:76,duration:.55,gap:.05},{pitch:74,duration:.35,gap:.06},{pitch:72,duration:.9,gap:.12},
  {pitch:69,duration:.36,gap:.04},{pitch:72,duration:.38,gap:.04},{pitch:74,duration:.7,gap:.06},{pitch:79,duration:1.05,gap:.1},{pitch:76,duration:.42,gap:.04},{pitch:74,duration:.36,gap:.04},{pitch:72,duration:.8,gap:.1},{pitch:69,duration:.45,gap:.05},{pitch:67,duration:1.1,gap:.1}];
 export const performanceDuration=BIRD_PERFORMANCE.reduce((n,v)=>n+v.duration+v.gap,0);
+
+// One voice contract for the call and Clarita's response; pitch and envelope never diverge.
+export const ANSWER_VOICES={leaf:{pitch:67,duration:.72,gap:.13},sky:{pitch:69,duration:.72,gap:.13},sun:{pitch:72,duration:.9,gap:.13}} as const;
+export const answerVoice=(note:keyof typeof ANSWER_VOICES)=>ANSWER_VOICES[note];
+export const answerDuration=(notes:(keyof typeof ANSWER_VOICES)[])=>notes.reduce((n,v)=>n+answerVoice(v).duration+answerVoice(v).gap,0);
