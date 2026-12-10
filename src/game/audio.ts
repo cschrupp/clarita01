@@ -1,4 +1,5 @@
-import {SONG,type Note,type Scene,type GameEvent} from './engine';
+import {type Note,type Scene,type GameEvent} from './engine';
+import {BIRD_PERFORMANCE,performanceDuration} from './puzzles';
 import {RECORDINGS,recordingFor,type Track,type Recording} from './soundtrack';
 export type {Track} from './soundtrack';
 export const NOTES:Record<Note,number>={leaf:67,sky:69,sun:72};
@@ -64,11 +65,11 @@ export class AudioDirector{
   for(const o of this.effectNodes){try{o.stop();}catch{}}this.effectNodes.clear();
   if(this.ctx&&this.music){const t=this.ctx.currentTime;this.music.gain.cancelScheduledValues(t);this.music.gain.setTargetAtTime(.8,t,.04);}
  }
- private tone(n:number,start:number,duration:number){
+ private tone(n:number,start:number,duration:number,expressive=false){
   const ctx=this.ctx,bus=this.effects;if(!ctx||!bus)return;
   for(const [harmonic,weight] of [[1,1],[2,.14],[3,.08]]){
    const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=hz(n)*harmonic;
-   g.gain.setValueAtTime(.0001,start);g.gain.linearRampToValueAtTime(.25*weight,start+.025);g.gain.exponentialRampToValueAtTime(.0001,start+duration);
+   g.gain.setValueAtTime(.0001,start);g.gain.linearRampToValueAtTime(.25*weight,start+.025);if(expressive){g.gain.setValueAtTime(.20*weight,start+duration*.65);const vib=ctx.createOscillator(),depth=ctx.createGain();vib.frequency.value=5.2;depth.gain.value=hz(n)*.005;vib.connect(depth);depth.connect(o.frequency);vib.start(start);vib.stop(start+duration+.015);vib.onended=()=>{vib.disconnect();depth.disconnect();};}g.gain.exponentialRampToValueAtTime(.0001,start+duration);
    o.connect(g);g.connect(bus);this.effectNodes.add(o);o.onended=()=>{this.effectNodes.delete(o);o.disconnect();g.disconnect();};o.start(start);o.stop(start+duration+.015);
   }
  }
@@ -79,7 +80,8 @@ export class AudioDirector{
   notes.forEach((n,i)=>this.tone(n,t+i*spacing,spacing*.88));
  }
  note(n:Note){this.play([NOTES[n]],.23);}
- event(e:GameEvent){if(e==='song')this.play(SONG.map(n=>NOTES[n]),.42);else if(e==='restore'||e==='chapter'||e==='finish')this.play([67,72,76,79],.15);else if(e==='pencil'||e==='pearl'||e==='shell')this.play([72,76],.13);else if(e==='wrong')this.play([64,62],.15);}
+ bird(){if(!this.ctx||!this.enabled||!this.visible||this.ctx.state!=='running')return;this.stopEffects();let t=this.ctx.currentTime+.02;if(this.music){const g=this.music.gain;g.cancelScheduledValues(t);g.setTargetAtTime(.035,t,.05);g.setTargetAtTime(.8,t+performanceDuration,.25);}for(const n of BIRD_PERFORMANCE){this.tone(n.pitch,t,n.duration,true);this.tone(n.pitch,t+.065,n.duration*.75,true);t+=n.duration+n.gap;}}
+ event(e:GameEvent){if(e==='song')this.bird();else if(e==='restore'||e==='chapter'||e==='finish')this.play([67,72,76,79],.15);else if(e==='pencil'||e==='pearl'||e==='shell')this.play([72,76],.13);else if(e==='wrong')this.play([64,62],.15);}
  close(){
   this.revision++;this.enabled=false;this.player?.pause();if(this.player){this.player.removeAttribute('src');this.player.load();}
   this.stopEffects();this.source?.disconnect();if(this.ctx)void this.ctx.close().catch(()=>{});

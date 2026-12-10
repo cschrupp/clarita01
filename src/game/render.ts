@@ -1,7 +1,7 @@
 import {WIDTH,HEIGHT,BIRD,PENCIL,GROVE,PIER,PEARLS,HOME,type State} from './engine';
-import {LAND,HOUSE,TREES,ROCKS,GATE,camera,nearby,type Rect} from './world';
+import {LAND,HOUSE,TREES,ROCKS,GATE,TEMPLE,BRIDGE,MONKEY,TREEHOUSE,camera,nearby,type Rect} from './world';
 import {hero,swimmer,canoe} from './sprite';
-import {RIVER,WATER,ISLANDS,WATER_ROCKS,REEF_GATE,DIVE,NEXT_DOCK,BLUE,AQUATIC_GROVE,SHELL,aquaticCamera} from './aquatic';
+import {RIVER,WATER,ISLANDS,WATER_ROCKS,REEF_GATE,DIVE,NEXT_DOCK,BLUE,AQUATIC_GROVE,SHELL,FISH,VALVES,RESONANCE,aquaticCamera} from './aquatic';
 type C=CanvasRenderingContext2D;
 const r=(c:C,x:number,y:number,w:number,h:number,color:string)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);};
 const seed=(x:number,y:number)=>((x*73+y*193)>>>0)%97;
@@ -30,14 +30,19 @@ function jungle(c:C,s:State){
  for(let i=0;i<120;i++){const x=14+i*73%882,y=14+i*107%440;if(seed(x,y)%4===0)flower(c,x,y,i);}
  house(c);ROCKS.forEach(b=>rock(c,b));
  // Tall continuous hedge; the color-restoration puzzle opens its central passage.
- for(let y=0;y<480;y+=16){if(s.restored&&y>=GATE.y&&y<GATE.y+GATE.h)continue;const lit=y<GATE.y||y>=GATE.y+GATE.h||s.restored;r(c,640,y,32,16,lit?'#245d3e':'#727d70');for(let i=0;i<4;i++)oval(c,645+i*7,y+7+(i%2)*4,7,8,lit?(i%2?'#39854c':'#4c9957'):'#a0a99b');}
- if(s.restored){for(let i=0;i<5;i++){flower(c,645+i*6,206,i);flower(c,645+i*6,282,i);}}
+ for(let y=0;y<480;y+=16){if(s.puzzles.bridgeBuilt&&y>=GATE.y&&y<GATE.y+GATE.h)continue;const lit=y<GATE.y||y>=GATE.y+GATE.h||s.restored;r(c,640,y,32,16,lit?'#245d3e':'#727d70');for(let i=0;i<4;i++)oval(c,645+i*7,y+7+(i%2)*4,7,8,lit?(i%2?'#39854c':'#4c9957'):'#a0a99b');}
+ if(s.puzzles.bridgeBuilt){for(let i=0;i<5;i++){flower(c,645+i*6,206,i);flower(c,645+i*6,282,i);}}
  // The faded grove has a visibly different before/after palette.
  oval(c,GROVE.x,GROVE.y,38,25,s.restored?'#79ae62':'#929991');for(let i=0;i<11;i++)flower(c,GROVE.x-28+i*5,GROVE.y-10+(i*11%22),i,s.restored);
  label(c,s.restored?'LIVING GROVE':'FADED GROVE',GROVE.x-32,GROVE.y-30);
  if(!s.hasPencil){const q=PENCIL;r(c,q.x-7,q.y-2,16,6,'#d2aa68');r(c,q.x-6,q.y-2,12,6,'#72ca68');r(c,q.x+5,q.y-1,3,4,'#f3e1b7');r(c,q.x+9,q.y,2,2,'#335b3a');label(c,'GREEN PENCIL',q.x-33,q.y-16);}
  const b=BIRD,wing=Math.floor(s.time*5)%2;oval(c,b.x,b.y-5,10,7,'#204c3b');oval(c,b.x-2,b.y-7,7,7,'#62bd89');oval(c,b.x+4,b.y-10,4,4,'#ffe38b');r(c,b.x+7,b.y-10,5,2,'#ec9d4a');r(c,b.x-8,b.y-4-wing*3,6,5,'#3b8157');label(c,'SINGING BIRD',b.x-34,b.y-22);
- const mx=438+Math.sin(s.time*.9)*12,my=278;oval(c,mx,my,8,8,'#86563a');oval(c,mx,my-5,5,5,'#d9a779');r(c,mx-3,my-6,1,1,'#493a2b');r(c,mx+2,my-6,1,1,'#493a2b');
+ const mx=MONKEY.x+Math.sin(s.time*.9)*12,my=MONKEY.y;oval(c,mx,my,8,8,'#86563a');oval(c,mx,my-5,5,5,'#d9a779');r(c,mx-3,my-6,1,1,'#493a2b');r(c,mx+2,my-6,1,1,'#493a2b');
+ label(c,'MONKEY',MONKEY.x-15,MONKEY.y-15);
+ if(s.time-s.birdStart<10.5){for(let i=0;i<4;i++){c.font='bold 13px monospace';c.fillStyle=['#f9dc7c','#94d99c','#a1dded'][i%3];c.fillText('♪',b.x-16+i*10,b.y-25-((s.time*12+i*9)%28));}}
+ r(c,TEMPLE.x-22,TEMPLE.y-14,44,28,'#7c8f77');for(let i=0;i<3;i++)r(c,TEMPLE.x-16+i*12,TEMPLE.y-9,8,12,s.puzzles.sunlit?'#ffe498':'#b8d1bc');label(c,'SUN TEMPLE',TEMPLE.x-30,TEMPLE.y-20);
+ r(c,BRIDGE.x-12,BRIDGE.y-7,24,14,'#725a43');label(c,s.puzzles.bridgeBuilt?'LIVING BRIDGE':'VINE LOOM',BRIDGE.x-28,BRIDGE.y-15);
+ if(s.monkeyClue){r(c,TREEHOUSE.x-15,TREEHOUSE.y-22,30,19,'#ad7c43');r(c,TREEHOUSE.x-5,TREEHOUSE.y-21,10,13,'#574d3d');label(c,'HIDDEN TREEHOUSE',TREEHOUSE.x-42,TREEHOUSE.y-28);}
  r(c,858,308,57,24,'#79553c');for(let x=858;x<915;x+=8)r(c,x,309,6,22,'#c3915d');r(c,858,307,57,3,'#e1c38a');label(c,'RIVER PIER',852,297);
  const depth=[...TREES.map(p=>({y:p.y,draw:()=>palm(c,p.x,p.y,s.time)})),{y:s.player.y,draw:()=>hero(c,s.player,s)}];depth.sort((a,b)=>a.y-b.y).forEach(o=>o.draw());
  const target=nearby(s.player);if(target)label(c,target==='grove'&&s.hasPencil&&!s.restored?'C · COLOR':'E · INTERACT',s.player.x-30,s.player.y-31);
@@ -65,7 +70,7 @@ function water(c:C,s:State){
  for(let i=0;i<50;i++){const x=i*20,h=9+i*13%16;r(c,x,360-h,21,h,'#24594e');r(c,x,360-h,21,4,'#39936e');}
  for(let i=0;i<46;i++){const x=12+i*21,y=340-i*13%15,h=12+i*7%22;for(let j=0;j<h;j+=4)r(c,x+Math.sin(s.time*2+j*.2+i)*2,y-j,3,5,'#50b98c');}
  for(const b of WATER_ROCKS){r(c,b.x,b.y,b.w,b.h,'#294f56');for(let j=0;j<b.h;j+=12){r(c,b.x+3,b.y+j,b.w-6,10,'#426d69');r(c,b.x+4,b.y+j+1,b.w-10,2,'#62938a');}}
- if(!s.reefRestored){r(c,REEF_GATE.x,REEF_GATE.y,REEF_GATE.w,REEF_GATE.h,'#677c79');for(let i=0;i<11;i++)oval(c,REEF_GATE.x+10+i%2*14,REEF_GATE.y+i*10,8,7,'#8c9990');}
+ if(!(s.reefRestored&&s.puzzles.flowSolved)){r(c,REEF_GATE.x,REEF_GATE.y,REEF_GATE.w,REEF_GATE.h,'#677c79');for(let i=0;i<11;i++)oval(c,REEF_GATE.x+10+i%2*14,REEF_GATE.y+i*10,8,7,'#8c9990');}
  else for(let i=0;i<7;i++){oval(c,REEF_GATE.x+4+i*4,REEF_GATE.y-4,5,5,'#64c29e');oval(c,REEF_GATE.x+4+i*4,REEF_GATE.y+REEF_GATE.h+4,5,5,'#64c29e');}
  oval(c,AQUATIC_GROVE.x,AQUATIC_GROVE.y,36,20,s.reefRestored?'#3da98e':'#788c89');for(let i=0;i<7;i++)flower(c,AQUATIC_GROVE.x-26+i*8,AQUATIC_GROVE.y+Math.sin(s.time+i)*3,i,s.reefRestored);
  label(c,s.reefRestored?'LIVING WATER PLANTS':'FADED WATER PLANTS',AQUATIC_GROVE.x-46,AQUATIC_GROVE.y-25);
@@ -73,8 +78,9 @@ function water(c:C,s:State){
  if(!s.shellFound){oval(c,SHELL.x,SHELL.y,8,6,'#f2c7a1');for(let i=0;i<3;i++)r(c,SHELL.x-4+i*3,SHELL.y-4,1,7,'#b77c6b');label(c,'SECRET SHELL',SHELL.x-30,SHELL.y-12);}
  for(let i=0;i<22;i++){const x=(i*72+s.time*(10+i%3*3))%990-15,y=30+i*29%280+Math.sin(s.time+i)*4;r(c,x,y,13,5,['#f4b673','#8cdbd6','#e58c9d'][i%3]);r(c,x-4,y-2,4,9,'#f9cf89');r(c,x+10,y+1,1,1,'#244557');}
  for(let i=0;i<35;i++){const x=12+i*29,y=340-((s.time*(9+i%4)+i*17)%320);c.strokeStyle='#8cdad2';c.strokeRect(Math.round(x),Math.round(y),3,3);}
+ oval(c,FISH.x,FISH.y-9,9,5,'#ffc66e');label(c,'FRIENDLY FISH',FISH.x-36,FISH.y-18);r(c,VALVES.x-18,VALVES.y-12,36,24,'#476e68');label(c,'CURRENT SLUICES',VALVES.x-42,VALVES.y-18);for(let i=0;i<3;i++)oval(c,RESONANCE.x-12+i*12,RESONANCE.y-8,6,7,'#ddb0a1');label(c,'RESONANT SHELLS',RESONANCE.x-44,RESONANCE.y-22);
  PEARLS.forEach((p,i)=>{if(!s.pearls.includes(i)){oval(c,p.x,p.y,10,10,'#237a92');oval(c,p.x,p.y,6,6,'#fff0b4');r(c,p.x-1,p.y-3,3,3,'#fff');}});
  const {x,y}=HOME;r(c,x-15,y-25,30,7,'#cba16e');r(c,x-15,y-18,6,34,'#cba16e');r(c,x+9,y-18,6,34,'#cba16e');r(c,x-9,y-18,18,34,s.pearls.length===3&&s.reefRestored?'#a4e7d2':'#264d70');label(c,'RIVER ARCH',x-28,y-30);
  swimmer(c,s.player,s);c.restore();label(c,'EMERALD WATERS · PEARLS '+s.pearls.length+'/3',12,17);
 }
-export function render(c:C,s:State){c.imageSmoothingEnabled=false;if(s.scene==='jungle'||s.scene==='chapter')jungle(c,s);else if(s.scene==='river')river(c,s);else if(s.scene==='water')water(c,s);if(s.scene==='complete'){r(c,0,0,480,270,'#173d43');for(let i=0;i<45;i++)oval(c,i*53%480,i*37%270,2,2,'#f4df9e');oval(c,240,109,49,49,'#e8b96b');oval(c,240,109,36,36,'#f5d88e');hero(c,{x:240,y:112},s);label(c,'THE RIVER REMEMBERS',184,185);}}
+export function render(c:C,s:State){c.imageSmoothingEnabled=false;if(s.scene==='jungle'||s.scene==='chapter')jungle(c,s);else if(s.scene==='river')river(c,s);else if(s.scene==='water'||s.scene==='waterReward')water(c,s);if(s.scene==='complete'){r(c,0,0,480,270,'#173d43');for(let i=0;i<45;i++)oval(c,i*53%480,i*37%270,2,2,'#f4df9e');oval(c,240,109,49,49,'#e8b96b');oval(c,240,109,36,36,'#f5d88e');hero(c,{x:240,y:112},s);label(c,'THE RIVER REMEMBERS',184,185);}}
