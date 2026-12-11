@@ -3,7 +3,20 @@ export const PROLOGUE='A folded page rests beside a little green pencil. The riv
 export function storyBeat(s:State):{title:string;purpose:string;hint:string}{
  if(s.scene==='chapter')return {title:'The forest remembers',purpose:'The animals have their voices again and the living bridge joins the forest to the river.',hint:'A page of the journey has returned. Read it before leaving.'};
  if(s.scene==='waterReward')return {title:'The river remembers',purpose:'Clear water flows through the cavern again, carrying the echoes of its inhabitants downstream.',hint:'Take a moment to remember this place.'};
- if(s.scene==='complete')return {title:'A familiar scent',purpose:'Beyond the next bend, the air smells of earth and rain.',hint:'The Rain Garden is the next chapter.'};
+ if(s.scene==='rainReward')return {title:'The scent of home',purpose:'The garden is alive again. Its wet earth brings a familiar feeling back to Clarita.',hint:'Read the next page of the journey.'};
+ if(s.scene==='festivalReward')return {title:'A place at the table',purpose:'The village is full of warmth, laughter and familiar food. Home is also the people who welcome us.',hint:'Read the next page of the journey.'};
+ if(s.scene==='complete')return {title:'The river widens',purpose:'The village waves goodbye. Beyond the bend lie the Brazilian shores.',hint:'The coastal chapter is still to come.'};
+ if(s.scene==='rain'){
+ if(!s.later.irrigated)return {title:'A garden waiting for rain',purpose:'The rain has returned, but the garden cannot hold its water. Help the gardener reconnect the old channels.',hint:'Speak to the gardener and turn the channels at the cistern.'};
+ if(!s.later.planted)return {title:'Every seed needs a home',purpose:'Water reaches both beds. Find the right conditions for each seed, then watch the garden come alive.',hint:'Visit the planting beds.'};
+ return {title:'The smell of earth after rain',purpose:'Green leaves, flowers and a little frog bring the garden back to life.',hint:'Follow the garden path to the river dock.'};
+ }
+ if(s.scene==='festival'){
+ if(!s.later.cooked)return {title:'Familiar flavors',purpose:'The cook wants to welcome friends and family. Help restore the recipes that make the kitchen smell like home.',hint:'Visit the kitchen and sort the ingredients.'};
+ if(!s.later.tableReady)return {title:'Room for everyone',purpose:'Food is ready, but a gathering is about people. Arrange a welcoming table for the guests.',hint:'Visit the courtyard table.'};
+ return {title:'Together again',purpose:'The courtyard is full of warmth. The meal has become a memory of kindness.',hint:'Visit the lantern arch to continue.'};
+ }
+ if(s.scene==='river'&&s.journal.includes('rain'))return {title:'The village ahead',purpose:'The rain garden has shared its colors. From farther downstream comes the smell of cooking and the sound of a gathering.',hint:'Paddle east to the festival dock.'};
  if(s.scene==='river')return s.journal.includes('water')?{title:'Toward the rain',purpose:'The restored current carries Clarita toward the next memory.',hint:'Follow the river east to the Rain Garden dock.'}:{title:'A river that has lost its song',purpose:'The bird showed Clarita the way; the river is strangely quiet below the surface.',hint:'Paddle toward the Emerald Waters dock to investigate.'};
  if(s.scene==='water'){
   if(!s.puzzles.discovery)return {title:'A lost little fish',purpose:'A fish searches for its friends. The water plants have faded, and the old current no longer leads home.',hint:'Look for the golden fish near the entrance.'};

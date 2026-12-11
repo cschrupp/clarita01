@@ -10,3 +10,5 @@
 
 @media(max-width:600px){.controls{padding:8px;margin:8px 0 4px;background:#173e36;border:1px solid #689581;border-radius:8px}.story-beat{margin:9px 0;padding:10px 12px}.story-beat p{font-size:13px}.dialogue{min-height:0;margin:8px 0}.shell header{padding-bottom:8px}.shell header h1{font-size:44px}}
 .note:disabled{opacity:.55;cursor:wait}
+
+.later-choice{margin:8px auto;padding:10px;border-top:1px solid #78927c;max-width:550px}.later-choice strong{font:700 14px Georgia,serif;color:#ffe3a0}.later-choice button[aria-pressed=true]{background:#d8b968;color:#253a32;border:2px solid #fff0b0}.later-choice .puzzle-buttons{margin:6px 0}.puzzle-map{overflow:visible}

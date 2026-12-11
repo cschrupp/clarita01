@@ -1,5 +1,5 @@
 export type Puzzle='mirrors'|'bridge'|'flow'|'harmony';
-export type Chapter='jungle'|'water';
+export type Chapter='jungle'|'water'|'rain'|'festival';
 export type RewardStep='poem'|'memories';
 export type Direction=0|1|2|3;
 export const MIRROR_POINTS=[[2,3],[2,1],[4,1]] as const;
@@ -24,8 +24,8 @@ export function setPuzzle(p:PuzzleState,kind:Puzzle,index:number):PuzzleState{
  return p;
 }
 export const canBridge=(p:PuzzleState,green:boolean,restored:boolean)=>green&&restored&&p.sunlit;
-export const rewardTitle=(chapter:Chapter)=>chapter==='jungle'?'The Singing Jungle':'Emerald Waters';
-export const rewardTheme=(chapter:Chapter)=>chapter==='jungle'?'Childhood in the tropical forest':'Nature, water and childhood wonder';
+export const rewardTitle=(chapter:Chapter)=>({jungle:'The Singing Jungle',water:'Emerald Waters',rain:'The Rain Garden',festival:'Festival of Flavors'})[chapter];
+export const rewardTheme=(chapter:Chapter)=>({jungle:'Childhood in the tropical forest',water:'Nature, water and childhood wonder',rain:'The earth after rain',festival:'Bolivia, familiar flavors and family gatherings'})[chapter];
 export const nextReward=(step:RewardStep):RewardStep|null=>step==='poem'?'memories':null;
 export type MelodyNote={pitch:number;duration:number;gap:number};
 export const BIRD_PERFORMANCE:MelodyNote[]=[

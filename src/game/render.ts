@@ -1,6 +1,7 @@
 import {WIDTH,HEIGHT,BIRD,PENCIL,GROVE,PIER,PEARLS,HOME,type State} from './engine';
 import {LAND,HOUSE,TREES,ROCKS,GATE,TEMPLE,BRIDGE,MONKEY,TREEHOUSE,camera,nearby,type Rect} from './world';
 import {hero,swimmer,canoe} from './sprite';
+import {GARDEN,VILLAGE,LAND_OBSTACLES,EXIT_GATE,chapterCamera,type LandChapter} from './chapters';
 import {RIVER,WATER,ISLANDS,WATER_ROCKS,REEF_GATE,DIVE,NEXT_DOCK,BLUE,AQUATIC_GROVE,SHELL,FISH,VALVES,RESONANCE,aquaticCamera} from './aquatic';
 type C=CanvasRenderingContext2D;
 const r=(c:C,x:number,y:number,w:number,h:number,color:string)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);};
@@ -57,7 +58,7 @@ function river(c:C,s:State){
  for(let i=0;i<95;i++){const x=(i*43+s.time*15)%960,y=70+i*31%131;r(c,x,y,9+i%9,1,i%3?'#70c6bd':'#b4e2cd');}
  for(let i=0;i<25;i++){const x=20+i*39;palm(c,x,37,s.time);palm(c,x+8,265,s.time);}
  for(const b of ISLANDS){oval(c,b.x+b.w/2,b.y+b.h/2,b.w/2,b.h/2,'#bfc38a');oval(c,b.x+b.w/2,b.y+b.h/2,b.w/2-5,b.h/2-5,'#4f995c');r(c,b.x+13,b.y+10,8,9,'#597b61');}
- for(const [p,name] of [[DIVE,'EMERALD WATERS'],[NEXT_DOCK,'RAIN GARDEN DOCK']] as const){
+ for(const [p,name] of [[DIVE,'EMERALD WATERS'],[NEXT_DOCK,s.journal.includes('rain')?'FESTIVAL DOCK':'RAIN GARDEN DOCK']] as const){
  r(c,p.x-20,p.y-25,40,9,'#72583d');for(let i=0;i<5;i++)r(c,p.x-19+i*8,p.y-24,6,7,'#d5a76e');label(c,name,p.x-39,p.y-32);
  }
  for(let i=0;i<9;i++){const x=(i*117+s.time*10)%960,y=104+i*23%63;oval(c,x,y,5,2,'#b8d3a5');}
@@ -83,4 +84,33 @@ function water(c:C,s:State){
  const {x,y}=HOME;r(c,x-15,y-25,30,7,'#cba16e');r(c,x-15,y-18,6,34,'#cba16e');r(c,x+9,y-18,6,34,'#cba16e');r(c,x-9,y-18,18,34,s.pearls.length===3&&s.reefRestored?'#a4e7d2':'#264d70');label(c,'RIVER ARCH',x-28,y-30);
  swimmer(c,s.player,s);c.restore();label(c,'EMERALD WATERS · PEARLS '+s.pearls.length+'/3',12,17);
 }
-export function render(c:C,s:State){c.imageSmoothingEnabled=false;if(s.scene==='jungle'||s.scene==='chapter')jungle(c,s);else if(s.scene==='river')river(c,s);else if(s.scene==='water'||s.scene==='waterReward')water(c,s);if(s.scene==='complete'){r(c,0,0,480,270,'#173d43');for(let i=0;i<45;i++)oval(c,i*53%480,i*37%270,2,2,'#f4df9e');oval(c,240,109,49,49,'#e8b96b');oval(c,240,109,36,36,'#f5d88e');hero(c,{x:240,y:112},s);label(c,'THE RIVER REMEMBERS',184,185);}}
+function laterLand(c:C,s:State,kind:LandChapter){
+ const rain=kind==='rain',cam=chapterCamera(s.player),done=rain?s.later.planted:s.later.tableReady;c.save();c.translate(-cam.x,-cam.y);
+ r(c,0,0,800,420,rain?'#4e8858':'#b4a66f');
+ for(let i=0;i<120;i++){const x=i*73%800,y=i*117%420;r(c,x,y,4,2,rain?'#70a76d':'#c6b783');}
+ r(c,0,187,800,46,rain?'#ac9870':'#e0c18a');r(c,0,196,800,28,rain?'#c9b18a':'#efd6a1');
+ for(const b of LAND_OBSTACLES[kind]){if(b.x===630){r(c,b.x,b.y,b.w,b.h,'#315e3d');continue;}
+ r(c,b.x,b.y+15,b.w,b.h-15,rain?'#6e9671':'#e8cc94');r(c,b.x-5,b.y,b.w+10,20,rain?'#385c46':'#ad623e');r(c,b.x+b.w/2-9,b.y+b.h-30,18,30,'#76513b');}
+ if(!done){r(c,EXIT_GATE.x,EXIT_GATE.y,EXIT_GATE.w,EXIT_GATE.h,rain?'#768677':'#8f7653');for(let i=0;i<5;i++)r(c,633,174+i*15,23,4,'#b3ab7a');}
+ else for(let i=0;i<6;i++){flower(c,633+i*4,174,i);flower(c,633+i*4,250,i);}
+ if(rain){
+ for(let i=0;i<12;i++){palm(c,22+i*51,395,s.time);if(i%2===0)palm(c,35+i*51,145,s.time);}
+ const q=GARDEN.water;oval(c,q.x,q.y-5,29,19,'#5c7669');oval(c,q.x,q.y-5,24,15,'#64b6bd');
+ r(c,q.x+15,q.y-7,150,8,s.later.irrigated?'#70d9e7':'#776f60');r(c,440,150,8,120,s.later.irrigated?'#70d9e7':'#776f60');
+ for(const yy of [145,268]){r(c,440,yy,75,25,s.later.planted?'#578e4e':'#827456');if(s.later.planted)for(let i=0;i<7;i++)flower(c,444+i*10,yy+10,i);}
+ oval(c,GARDEN.frog.x,GARDEN.frog.y,35,21,'#419c99');oval(c,GARDEN.frog.x,GARDEN.frog.y-5,9,6,'#8fca58');r(c,GARDEN.frog.x-6,GARDEN.frog.y-12,4,4,'#cbe57c');r(c,GARDEN.frog.x+3,GARDEN.frog.y-12,4,4,'#cbe57c');
+ for(const [key,q] of Object.entries(GARDEN))label(c,({keeper:'GARDENER',water:'RAIN CISTERN',beds:'PLANTING BEDS',frog:'LITTLE FROG',exit:'RIVER DOCK'} as Record<string,string>)[key],q.x-28,q.y-30);
+ r(c,129,192,12,18,'#9f7650');r(c,130,183,10,10,'#e4b58d');
+ for(let i=0;i<65;i++){const x=(i*97+s.time*28)%800,y=(i*43+s.time*95)%420;r(c,x,y,1,6,'#a2d1c2');}
+ }else{
+ for(let i=0;i<16;i++){const x=35+i*49;r(c,x,166,2,23,'#74573b');r(c,x,166,10,7,['#d98f69','#eac46d','#699c8f'][i%3]);}
+ const q=VILLAGE.kitchen;r(c,q.x-32,q.y-8,64,20,'#9c704d');oval(c,q.x-12,q.y-4,10,6,'#e7ad65');oval(c,q.x+14,q.y-4,10,6,'#765644');
+ const t=VILLAGE.table;r(c,t.x-38,t.y-14,76,28,'#87563b');r(c,t.x-34,t.y-12,68,24,'#e7c794');
+ for(let i=0;i<4;i++){oval(c,t.x-25+i*17,t.y,6,5,s.later.cooked?'#e8a964':'#c8c0a1');if(s.later.tableReady){r(c,t.x-30+i*18,t.y+18,10,12,['#8c734b','#d18b72','#65888a','#c29a55'][i]);r(c,t.x-28+i*18,t.y+11,6,7,'#e5b18c');}}
+ r(c,135,190,12,18,'#a85d43');r(c,136,181,10,10,'#e6b28a');r(c,435,320,12,18,'#678c69');r(c,436,312,10,10,'#e5b18a');oval(c,450,329,10,7,'#a0784c');
+ for(const [key,q] of Object.entries(VILLAGE))label(c,({cook:'VILLAGE COOK',kitchen:'KITCHEN',table:'GATHERING TABLE',musician:'MUSICIAN',exit:'LANTERN ARCH'} as Record<string,string>)[key],q.x-30,q.y-30);
+ if(s.later.tableReady)for(let i=0;i<20;i++){const x=450+i*17%145,y=175+i*29%65;r(c,x,y,2,2,['#ffe5a0','#f2a88e','#b8e6a2'][i%3]);}
+ }
+ hero(c,s.player,s);c.restore();label(c,rain?'THE RAIN GARDEN':'FESTIVAL OF FLAVORS',12,17);
+}
+export function render(c:C,s:State){c.imageSmoothingEnabled=false;if(s.scene==='jungle'||s.scene==='chapter')jungle(c,s);else if(s.scene==='river')river(c,s);else if(s.scene==='water'||s.scene==='waterReward')water(c,s);else if(s.scene==='rain'||s.scene==='rainReward')laterLand(c,s,'rain');else if(s.scene==='festival'||s.scene==='festivalReward')laterLand(c,s,'festival');if(s.scene==='complete'){r(c,0,0,480,270,'#173d43');for(let i=0;i<45;i++)oval(c,i*53%480,i*37%270,2,2,'#f4df9e');oval(c,240,109,49,49,'#e8b96b');oval(c,240,109,36,36,'#f5d88e');hero(c,{x:240,y:112},s);label(c,'THE RIVER REMEMBERS',184,185);}}
