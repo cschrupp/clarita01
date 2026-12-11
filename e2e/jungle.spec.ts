@@ -10,12 +10,12 @@ async function walk(page:Page,axis:'x'|'y',target:number){
  try{await expect.poll(async()=>sign*((await get())-target),{timeout:18000,intervals:[80]}).toBeGreaterThanOrEqual(-4);}
  finally{await page.keyboard.up(key);}await page.waitForTimeout(220);
 }
-test('keyboard journey from jungle puzzles through both poem rewards',async({page},testInfo)=>{
- test.setTimeout(150000);
+test('keyboard journey through all four chapters and poem rewards',async({page},testInfo)=>{
+ test.setTimeout(200000);
  await page.goto('/');await page.getByRole('button',{name:'Begin the journey'}).click();
  const button=(name:string)=>page.getByRole('button',{name,exact:true});
  const close=async()=>{await button('Continue exploring').click();};
- const reward=async()=>{await expect(page.getByRole('heading',{name:"Where I'm From"})).toBeVisible();await page.screenshot({path:testInfo.outputPath('poem-'+(await page.locator('canvas').getAttribute('data-scene'))+'.png')});await page.getByRole('button',{name:'Continue to family memories'}).click();await expect(page.getByRole('heading',{name:'A little piece of home'})).toBeVisible();await page.getByRole('button',{name:'Continue by canoe'}).click();};
+ const reward=async()=>{await expect(page.getByRole('heading',{name:"Where I'm From"})).toBeVisible();await page.screenshot({path:testInfo.outputPath('poem-'+(await page.locator('canvas').getAttribute('data-scene'))+'.png')});await page.getByRole('button',{name:'Continue to family memories'}).click();await expect(page.getByRole('heading',{name:'A little piece of home'})).toBeVisible();const festival=await page.locator('canvas').getAttribute('data-scene')==='festivalReward';await page.getByRole('button',{name:festival?'Continue the journey':'Continue by canoe'}).click();};
  await walk(page,'x',165);await walk(page,'y',75);await page.keyboard.press('e');
  await button('SUN').click();await expect(page.getByText('Try again:',{exact:false}).or(page.getByText('Try again.',{exact:false}))).toBeVisible();
  for(const n of ['LEAF','SKY','SUN','SKY','SUN','LEAF','SKY','SUN','SKY','LEAF'])await button(n).click();
@@ -46,7 +46,21 @@ test('keyboard journey from jungle puzzles through both poem rewards',async({pag
  await walk(page,'x',910);await walk(page,'y',155);await page.keyboard.press('e');await reward();
  await expect(page.getByText('YOUR TRAVEL JOURNAL · 2 / 6')).toBeVisible();
  await page.getByRole('button',{name:'Read jungle memory'}).click();await expect(page.getByRole('heading',{name:"Where I'm From"})).toBeVisible();await page.getByRole('button',{name:'Continue to family memories'}).click();await button('Return to journal').click();
- await walk(page,'x',905);await page.keyboard.press('e');await expect(page.getByText('Two chapters complete.',{exact:false})).toBeVisible();
+ await walk(page,'x',905);await page.keyboard.press('e');await expect(page.locator('canvas')).toHaveAttribute('data-scene','rain');
+ await walk(page,'x',135);await page.keyboard.press('e');await expect(page.getByText('The gardener smiles',{exact:false})).toBeVisible();
+ await walk(page,'x',290);await page.keyboard.press('e');await expect(page.getByRole('heading',{name:'The thirsty garden'})).toBeVisible();await page.screenshot({path:testInfo.outputPath('irrigation.png')});
+ for(let i=1;i<=3;i++)for(let j=0;j<3;j++)await button('Turn joint '+i).click();await close();
+ await walk(page,'x',470);await page.keyboard.press('e');await expect(page.getByRole('heading',{name:'Every seed has a home'})).toBeVisible();
+ for(const [i,n] of ['Sunflower','Fern','Water lily'].entries())await page.locator('.later-choice').nth(i).getByRole('button',{name:n,exact:true}).click();await close();
+ await walk(page,'x',740);await page.keyboard.press('e');await reward();await expect(page.getByText('YOUR TRAVEL JOURNAL · 3 / 6')).toBeVisible();
+ await walk(page,'x',905);await page.keyboard.press('e');await expect(page.locator('canvas')).toHaveAttribute('data-scene','festival');
+ await walk(page,'x',140);await page.keyboard.press('e');
+ await walk(page,'x',315);await page.keyboard.press('e');await expect(page.getByRole('heading',{name:'Flavors of Bolivia'})).toBeVisible();
+ for(const [i,n] of ['Salteña','Salteña','Patasca','Patasca'].entries())await page.locator('.later-choice').nth(i).getByRole('button',{name:n,exact:true}).click();await close();
+ await walk(page,'x',505);await page.keyboard.press('e');await expect(page.getByRole('heading',{name:'A place for everyone'})).toBeVisible();
+ for(const [i,n] of ['Elder','Child','Cook','Traveler'].entries())await page.locator('.later-choice').nth(i).getByRole('button',{name:n,exact:true}).click();await close();
+ await page.screenshot({path:testInfo.outputPath('festival-ready.png')});
+ await walk(page,'x',740);await page.keyboard.press('e');await reward();await expect(page.getByText('YOUR TRAVEL JOURNAL · 4 / 6')).toBeVisible();await expect(page.getByText('Four chapters complete.',{exact:false})).toBeVisible();
 });
 test('mobile viewport and touch cancellation',async({browser},testInfo)=>{
  const context=await browser.newContext({baseURL:'http://127.0.0.1:4173',viewport:{width:390,height:844},isMobile:true,hasTouch:true});

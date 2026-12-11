@@ -58,7 +58,7 @@ function river(c:C,s:State){
  for(let i=0;i<95;i++){const x=(i*43+s.time*15)%960,y=70+i*31%131;r(c,x,y,9+i%9,1,i%3?'#70c6bd':'#b4e2cd');}
  for(let i=0;i<25;i++){const x=20+i*39;palm(c,x,37,s.time);palm(c,x+8,265,s.time);}
  for(const b of ISLANDS){oval(c,b.x+b.w/2,b.y+b.h/2,b.w/2,b.h/2,'#bfc38a');oval(c,b.x+b.w/2,b.y+b.h/2,b.w/2-5,b.h/2-5,'#4f995c');r(c,b.x+13,b.y+10,8,9,'#597b61');}
- for(const [p,name] of [[DIVE,'EMERALD WATERS'],[NEXT_DOCK,s.journal.includes('rain')?'FESTIVAL DOCK':'RAIN GARDEN DOCK']] as const){
+ for(const [p,name] of [[DIVE,s.journal.includes('rain')?'RIVER OVERLOOK':'EMERALD WATERS'],[NEXT_DOCK,s.journal.includes('rain')?'FESTIVAL DOCK':'RAIN GARDEN DOCK']] as const){
  r(c,p.x-20,p.y-25,40,9,'#72583d');for(let i=0;i<5;i++)r(c,p.x-19+i*8,p.y-24,6,7,'#d5a76e');label(c,name,p.x-39,p.y-32);
  }
  for(let i=0;i<9;i++){const x=(i*117+s.time*10)%960,y=104+i*23%63;oval(c,x,y,5,2,'#b8d3a5');}

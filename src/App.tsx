@@ -7,7 +7,6 @@ import {RECORDINGS,type Recording} from './game/soundtrack';
 import PuzzlePanel from './PuzzlePanel';
 import RewardPanel from './RewardPanel';
 import LaterPuzzlePanel from './LaterPuzzlePanel';
-import {rewardTitle} from './game/puzzles';
 import {PROLOGUE,storyBeat} from './game/story';
 import {type Chapter,type RewardStep} from './game/puzzles';
 const notes:Note[]=['sun','leaf','sky'];
