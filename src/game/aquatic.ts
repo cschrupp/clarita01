@@ -5,7 +5,7 @@ export const ISLANDS:Rect[]=[{x:175,y:64,w:65,h:45},{x:300,y:166,w:58,h:40},{x:5
 export const WATER={width:960,height:360,minX:20,maxX:940,minY:25,maxY:335};
 export const WATER_START={x:42,y:155}, BLUE={x:215,y:85}, AQUATIC_GROVE={x:415,y:160}, SHELL={x:300,y:290};
 export const PEARLS:Vec[]=[{x:105,y:85},{x:320,y:250},{x:795,y:116}];
-export const HOME={x:910,y:155}, FISH={x:105,y:85}, VALVES={x:320,y:250}, RESONANCE={x:795,y:116};
+export const HOME={x:910,y:155}, FISH={x:105,y:85}, VALVES={x:320,y:250}, RESONANCE={x:795,y:116}, ECHO_STONE={x:675,y:160};
 export const WATER_ROCKS:Rect[]=[{x:155,y:0,w:55,h:60},{x:255,y:130,w:75,h:52},{x:560,y:0,w:34,h:115},{x:560,y:225,w:34,h:135},{x:710,y:205,w:80,h:75}];
 export const REEF_GATE:Rect={x:560,y:115,w:34,h:110};
 export type Mode='river'|'water';

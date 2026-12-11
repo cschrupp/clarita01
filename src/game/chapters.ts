@@ -3,7 +3,7 @@ export type LandChapter='rain'|'festival';
 export type NewPuzzle='irrigation'|'planting'|'kitchen'|'table';
 export const GARDEN_START={x:45,y:210}, VILLAGE_START={x:45,y:210};
 export const GARDEN={keeper:{x:135,y:210},water:{x:290,y:210},beds:{x:470,y:210},frog:{x:300,y:340},exit:{x:740,y:210}};
-export const VILLAGE={cook:{x:140,y:210},kitchen:{x:315,y:210},table:{x:505,y:210},musician:{x:440,y:340},exit:{x:740,y:210}};
+export const VILLAGE={cook:{x:140,y:210},kitchen:{x:315,y:210},table:{x:505,y:210},musician:{x:440,y:340},elder:{x:370,y:285},child:{x:510,y:300},traveler:{x:570,y:155},exit:{x:740,y:210}};
 export const CHAPTER_WIDTH=800,CHAPTER_HEIGHT=420;
 export const LAND_OBSTACLES:Record<LandChapter,Rect[]>={rain:[{x:130,y:36,w:110,h:90},{x:345,y:38,w:100,h:75},{x:470,y:310,w:90,h:80},{x:630,y:0,w:30,h:165},{x:630,y:255,w:30,h:165}],festival:[{x:130,y:35,w:110,h:90},{x:295,y:36,w:115,h:92},{x:490,y:35,w:110,h:90},{x:630,y:0,w:30,h:165},{x:630,y:255,w:30,h:165}]};
 export const EXIT_GATE={x:630,y:165,w:30,h:90};

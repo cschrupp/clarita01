@@ -8,12 +8,12 @@ export function storyBeat(s:State):{title:string;purpose:string;hint:string}{
  if(s.scene==='complete')return {title:'The river widens',purpose:'The village waves goodbye. Beyond the bend lie the Brazilian shores.',hint:'The coastal chapter is still to come.'};
  if(s.scene==='rain'){
  if(!s.later.irrigated)return {title:'A garden waiting for rain',purpose:'The rain has returned, but the garden cannot hold its water. Help the gardener reconnect the old channels.',hint:'Speak to the gardener and turn the channels at the cistern.'};
- if(!s.later.planted)return {title:'Every seed needs a home',purpose:'Water reaches both beds. Find the right conditions for each seed, then watch the garden come alive.',hint:'Visit the planting beds.'};
+ if(!s.later.planted)return {title:'Every seed needs a home',purpose:'Water reaches both beds. Find the right conditions for each seed, then watch the garden come alive.',hint:'Ask the gardener about seed labels, then visit the planting beds.'};
  return {title:'The smell of earth after rain',purpose:'Green leaves, flowers and a little frog bring the garden back to life.',hint:'Follow the garden path to the river dock.'};
  }
  if(s.scene==='festival'){
- if(!s.later.cooked)return {title:'Familiar flavors',purpose:'The cook wants to welcome friends and family. Help restore the recipes that make the kitchen smell like home.',hint:'Visit the kitchen and sort the ingredients.'};
- if(!s.later.tableReady)return {title:'Room for everyone',purpose:'Food is ready, but a gathering is about people. Arrange a welcoming table for the guests.',hint:'Visit the courtyard table.'};
+ if(!s.later.cooked)return {title:'Familiar flavors',purpose:'The cook wants to welcome friends and family. Help restore the recipes that make the kitchen smell like home.',hint:'Speak with the cook, then visit the kitchen.'};
+ if(!s.later.tableReady)return {title:'Room for everyone',purpose:'Food is ready, but a gathering is about people. Arrange a welcoming table for the guests.',hint:'Talk with the elder, child and traveler, then visit the courtyard table.'};
  return {title:'Together again',purpose:'The courtyard is full of warmth. The meal has become a memory of kindness.',hint:'Visit the lantern arch to continue.'};
  }
  if(s.scene==='river'&&s.journal.includes('rain'))return {title:'The village ahead',purpose:'The rain garden has shared its colors. From farther downstream comes the smell of cooking and the sound of a gathering.',hint:'Paddle east to the festival dock.'};
@@ -23,7 +23,7 @@ export function storyBeat(s:State):{title:string;purpose:string;hint:string}{
   if(!s.hasBlue)return {title:'The color of water',purpose:'The fish remembers the blue pencil near the ceiling rocks. It may bring the plants back to life.',hint:'Swim below the rocks toward the blue pencil.'};
   if(!s.reefRestored)return {title:'A shelter for the fish',purpose:'Restore the plants so the small fish have somewhere safe to live again.',hint:'Use the blue pencil near the faded plants.'};
   if(!s.puzzles.flowSolved)return {title:'Let the river breathe',purpose:'The plants have returned, but their water is still trapped. Redirect the sluices to let the current carry life east.',hint:'Find the two sluices in the lower cavern.'};
-  if(!s.puzzles.harmonySolved)return {title:'The river finds its voice',purpose:'The current has reached the shells. Tune them together to call the fish back to their home.',hint:'Swim through the opened passage to the resonant shells.'};
+  if(!s.puzzles.harmonySolved)return {title:'The river finds its voice',purpose:'The current has reached the shells. Tune them together to call the fish back to their home.',hint:'Inspect the echo stone beyond the opened passage, then swim to the resonant shells.'};
   return {title:'Home is calling',purpose:'The three pearls hold the light, movement and voice of the river. Their glow reveals the way onward.',hint:'Follow their light to the river arch.'};
  }
  if(!s.gate)return {title:'A forest that has forgotten its song',purpose:'The bird remembers a melody from the forest before its colors faded. Answer it so it knows it is not alone.',hint:'Find the singing bird and listen to its call.'};

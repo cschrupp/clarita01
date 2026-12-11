@@ -1,18 +1,19 @@
 import {WIDTH,HEIGHT,SPAWN,BIRD,PENCIL,GROVE,PIER,LAND,TEMPLE,BRIDGE,MONKEY,TREEHOUSE,clamp,distance,slide,nearby,type Vec} from './world';
-import {RIVER_START,DIVE,NEXT_DOCK,WATER_START,BLUE,AQUATIC_GROVE,SHELL,PEARLS,HOME,FISH,VALVES,RESONANCE,aquaticStep,closeTo} from './aquatic';
+import {RIVER_START,DIVE,NEXT_DOCK,WATER_START,BLUE,AQUATIC_GROVE,SHELL,PEARLS,HOME,FISH,VALVES,RESONANCE,ECHO_STONE,aquaticStep,closeTo} from './aquatic';
 export {WIDTH,HEIGHT,BIRD,PENCIL,GROVE,PIER,LAND,PEARLS,HOME};export type {Vec};
 import {freshPuzzles,setPuzzle,canBridge,nextReward,type Puzzle,type PuzzleState,type Chapter,type RewardStep} from './puzzles';
 import {GARDEN_START,VILLAGE_START,chapterSlide,chapterNearby,freshLater,laterAction,laterDone,type LaterState,type NewPuzzle} from './chapters';
+import {CLUES,remember,type ClueId} from './clues';
 export type Scene='jungle'|'chapter'|'river'|'water'|'waterReward'|'rain'|'rainReward'|'festival'|'festivalReward'|'complete';
 export type Note='sun'|'leaf'|'sky';
 export type Facing='up'|'down'|'left'|'right';
 export type GameEvent='song'|'pencil'|'restore'|'chapter'|'dive'|'pearl'|'finish'|'wrong'|'correct'|'canoe'|'shell'|'monkey'|'rain'|'festival';
-export type State={scene:Scene;player:Vec;velocity:Vec;time:number;notes:Note[];heard:boolean;gate:boolean;hasPencil:boolean;restored:boolean;hasBlue:boolean;reefRestored:boolean;shellFound:boolean;puzzles:PuzzleState;panel:Puzzle|NewPuzzle|null;later:LaterState;rewardStep:RewardStep;birdRound:number;birdStart:number;monkeyClue:boolean;pearls:number[];journal:string[];message:string;facing:Facing;walking:boolean;events:GameEvent[]};
+export type State={scene:Scene;player:Vec;velocity:Vec;time:number;notes:Note[];heard:boolean;gate:boolean;hasPencil:boolean;restored:boolean;hasBlue:boolean;reefRestored:boolean;shellFound:boolean;puzzles:PuzzleState;panel:Puzzle|NewPuzzle|null;later:LaterState;clues:ClueId[];rewardStep:RewardStep;birdRound:number;birdStart:number;monkeyClue:boolean;pearls:number[];journal:string[];message:string;facing:Facing;walking:boolean;events:GameEvent[]};
 export const SONG:Note[]=['leaf','sky','sun','sky'];
 export const DUET:Note[]=['sun','leaf','sky','sun','sky','leaf'];
 export const answerFor=(round:number)=>round===0?SONG:DUET;
 export const STEP=1/60;
-export function initial():State{return {scene:'jungle',player:{...SPAWN},velocity:{x:0,y:0},time:0,notes:[],heard:false,gate:false,hasPencil:false,restored:false,hasBlue:false,reefRestored:false,shellFound:false,puzzles:freshPuzzles(),panel:null,later:freshLater(),rewardStep:'poem',birdRound:0,birdStart:-100,monkeyClue:false,pearls:[],journal:[],message:'The forest seems familiar, but something is missing. Follow the sandy path to the bird and listen to what it remembers.',facing:'down',walking:false,events:[]};}
+export function initial():State{return {scene:'jungle',player:{...SPAWN},velocity:{x:0,y:0},time:0,notes:[],heard:false,gate:false,hasPencil:false,restored:false,hasBlue:false,reefRestored:false,shellFound:false,puzzles:freshPuzzles(),panel:null,later:freshLater(),clues:[],rewardStep:'poem',birdRound:0,birdStart:-100,monkeyClue:false,pearls:[],journal:[],message:'The forest seems familiar, but something is missing. Follow the sandy path to the bird and listen to what it remembers.',facing:'down',walking:false,events:[]};}
 export function move(s:State,input:Vec,dt=STEP):State{
  if(s.scene==='chapter'||s.scene==='waterReward'||s.scene==='rainReward'||s.scene==='festivalReward'||s.scene==='complete'||s.panel)return s.events.length?{...s,events:[]}:s;
  dt=Number.isFinite(dt)?clamp(dt,0,.05):0;
@@ -36,6 +37,7 @@ export function interact(s:State):State{
  const id=nearby(s.player);
  if(id==='house')return {...s,events:[],message:'The little house feels familiar. Its windows face the forest, as though waiting for the birds to sing again. The river must know the way to the rest of the story.'};
  if(id==='bird')return {...s,heard:true,birdStart:s.time,notes:s.gate?s.notes:[],events:['song'],message:s.gate?'The bird sings again for you!':s.birdRound===0?'Listen to the forest song, then answer the four-note greeting.':'Listen again and answer the six-note duet.'};
+ if(id==='temple'&&s.puzzles.sunlit)return {...s,clues:remember(s.clues,'flower'),events:[],message:CLUES.flower.text};
  if(id==='temple')return {...s,panel:'mirrors',events:[],message:'This flower remembers the old bridge. Guide sunlight to its petals so it can awaken and show you how the vines once grew.'};
  if(id==='bridge'){if(!canBridge(s.puzzles,s.hasPencil,s.restored))return {...s,events:[],message:'Restore the grove with the green pencil and discover the temple clue first.'};return {...s,panel:'bridge',events:[],message:'The animals used to cross here. Follow the flower’s pattern to weave the living vines and reconnect the forest.'};}
  if(id==='monkey')return {...s,monkeyClue:true,events:['monkey'],message:'The little monkey chatters and points southwest. Perhaps its old treehouse holds a memory of the forest before it faded.'};
@@ -51,7 +53,7 @@ export function interact(s:State):State{
  if(s.scene==='chapter'||s.scene==='waterReward'||s.scene==='rainReward'||s.scene==='festivalReward')return {...s,events:[]};
  if(s.scene==='rain'){
  const id=chapterNearby(s.player,'rain');
- if(id==='keeper')return {...s,later:{...s.later,keeperMet:true},events:[],message:'The gardener smiles at Clarita. Rain has filled the old cistern, but the channels are broken. Two beds are thirsty. Can you guide the water to both?'};
+ if(id==='keeper')return {...s,later:{...s.later,keeperMet:true},clues:remember(s.clues,'plants'),events:[],message:'The gardener smiles at Clarita. Rain has filled the old cistern, but the channels are broken. Two beds are thirsty. Can you guide the water to both? '+CLUES.plants.text};
  if(id==='water')return {...s,panel:'irrigation',events:[],message:'The cistern is full. Connect its channels to both beds without losing the water.'};
  if(id==='beds'){if(!s.later.irrigated)return {...s,events:[],message:'The seeds are waiting for water. Repair the channels first.'};return {...s,panel:'planting',events:[],message:'The soil is damp again. Choose a home for each plant where it will thrive.'};}
  if(id==='frog')return {...s,later:{...s.later,frogSeen:true},events:[],message:'A little frog shelters beside the pond. Its quiet company reminds Clarita of the garden after rain.'};
@@ -60,9 +62,10 @@ export function interact(s:State):State{
  }
  if(s.scene==='festival'){
  const id=chapterNearby(s.player,'festival');
- if(id==='cook')return {...s,later:{...s.later,cookMet:true},events:[],message:'The cook is preparing a gathering, but the kitchen has lost its recipe cards. Help bring back the familiar flavors of home.'};
+ if(id==='cook')return {...s,later:{...s.later,cookMet:true},clues:remember(s.clues,'recipes','cookSeat'),events:[],message:'The cook is preparing a gathering, but the kitchen has lost its recipe cards. Help bring back the familiar flavors of home. '+CLUES.recipes.text+' '+CLUES.cookSeat.text};
+ if(id==='elder'||id==='child'||id==='traveler')return {...s,clues:remember(s.clues,id),events:[],message:CLUES[id].text};
  if(id==='kitchen')return {...s,panel:'kitchen',events:[],message:'Two dishes, two stories. Sort the ingredients for salteñas and patasca.'};
- if(id==='table'){if(!s.later.cooked)return {...s,events:[],message:'The guests are waiting for the kitchen. Help the cook first.'};return {...s,panel:'table',events:[],message:'Make room for everyone. The cook has told you what each guest needs.'};}
+ if(id==='table'){if(!s.later.cooked)return {...s,events:[],message:'The guests are waiting for the kitchen. Help the cook first.'};return {...s,panel:'table',events:[],message:'Make room for everyone. Speak with the guests to learn what each person needs.'};}
  if(id==='musician')return {...s,later:{...s.later,musicianMet:true},events:['shell'],message:'The musician taps a little rhythm on a wooden drum. Soon the courtyard will be full of laughter.'};
  if(id==='exit'){if(!s.later.tableReady)return {...s,events:[],message:'There is still room to make the gathering welcoming.'};return {...s,scene:'festivalReward',rewardStep:'poem',walking:false,events:['chapter'],message:'Everyone is welcome at the table. Clarita remembers what it feels like to belong.'};}
  return {...s,events:[],message:'Follow the warm smell from the village kitchen.'};
@@ -79,9 +82,10 @@ export function interact(s:State):State{
  if(s.scene==='water'){
   if(closeTo(s.player,FISH,30)){return {...s,puzzles:{...s.puzzles,discovery:true},pearls:s.pearls.includes(0)?s.pearls:[...s.pearls,0],events:s.pearls.includes(0)?[]:['pearl'],message:'The friendly fish reveals the Pearl of Discovery! It has been searching for its friends since the current stopped flowing.'};}
   if(closeTo(s.player,VALVES,35)){if(!s.reefRestored)return {...s,events:[],message:'Restore the faded water plants before routing the current.'};return {...s,panel:'flow',events:[],message:'The fish need fresh water to reach their home. Turn the old sluices so the river can flow through the eastern cavern again.'};}
+  if(closeTo(s.player,ECHO_STONE,26))return {...s,clues:remember(s.clues,'echoes'),events:[],message:CLUES.echoes.text};
   if(closeTo(s.player,RESONANCE,35)){return {...s,panel:'harmony',events:[],message:'The shells once called the fish home. Match their waves to bring the river’s song back to life.'};}
   if(closeTo(s.player,BLUE,34))return {...s,hasBlue:true,events:s.hasBlue?[]:['pencil'],message:'Blue pencil recovered! Restore the faded water plants farther east.'};
-  if(closeTo(s.player,AQUATIC_GROVE,35))return {...s,events:[],message:s.reefRestored?'The plants are flourishing.':s.hasBlue?'Use the blue pencil (C) to restore the plants and open the passage.':'Find the blue pencil first.'};
+  if(closeTo(s.player,AQUATIC_GROVE,35))return {...s,clues:s.reefRestored?remember(s.clues,'current'):s.clues,events:[],message:s.reefRestored?CLUES.current.text:s.hasBlue?'Use the blue pencil (C) to restore the plants and open the passage.':'Find the blue pencil first.'};
   if(closeTo(s.player,SHELL,28))return {...s,shellFound:true,events:s.shellFound?[]:['shell'],message:'A secret river shell! Listen to its little melody.'};
   if(closeTo(s.player,HOME,35)){
    if(s.pearls.length===3&&s.reefRestored&&s.puzzles.flowSolved&&s.puzzles.harmonySolved){if(s.journal.includes('water'))return {...s,scene:'river',player:{x:DIVE.x+55,y:DIVE.y},velocity:{x:0,y:0},events:[],message:'Welcome back to the river.'};return {...s,scene:'waterReward',rewardStep:'poem',velocity:{x:0,y:0},events:['chapter'],message:'Emerald Waters restored! Discover the next piece of your story.'};}
@@ -95,7 +99,7 @@ export function paint(s:State):State{
   if(!s.hasBlue)return {...s,events:[],message:'Find the blue pencil first.'};
   if(!closeTo(s.player,AQUATIC_GROVE,35))return {...s,events:[],message:'Swim close to the faded water plants.'};
   if(s.reefRestored)return {...s,events:[],message:'The plants are already restored.'};
-  return {...s,reefRestored:true,events:['restore'],message:'The blue color returns! Find the current-routing sluices below.'};
+  return {...s,reefRestored:true,clues:remember(s.clues,'current'),events:['restore'],message:'The blue color returns! Beneath the plants is a carving. '+CLUES.current.text};
  }
  if(s.scene!=='jungle')return {...s,events:[]};
  if(!s.hasPencil)return {...s,events:[],message:'Find the green pencil first.'};
@@ -123,7 +127,7 @@ export function puzzleAction(s:State,index:number):State{
  const pearls=earned>=0&&!s.pearls.includes(earned)?[...s.pearls,earned]:s.pearls;
  const solved=kind==='mirrors'?puzzles.sunlit:kind==='bridge'?puzzles.bridgeBuilt:kind==='flow'?puzzles.flowSolved:puzzles.harmonySolved;
  const was=kind==='mirrors'?s.puzzles.sunlit:kind==='bridge'?s.puzzles.bridgeBuilt:kind==='flow'?s.puzzles.flowSolved:s.puzzles.harmonySolved;
- return {...s,puzzles,pearls,events:solved&&!was?['restore']:[],message:solved?(kind==='mirrors'?'Sunlight reveals the vine clue: medium, long, short.':kind==='bridge'?'The living bridge is ready. The forest is connected again, and the river is calling you onward.':kind==='flow'?'Current redirected! Pearl of Flow recovered; the passage is open.':'The shells resonate! The fish can hear their way home. Pearl of Harmony recovered.'):'Experiment freely. You can retry as often as you like.'};
+ return {...s,puzzles,pearls,clues:kind==='mirrors'&&solved?remember(s.clues,'flower'):s.clues,events:solved&&!was?['restore']:[],message:solved?(kind==='mirrors'?'Sunlight reveals the vine clue: medium, long, short.':kind==='bridge'?'The living bridge is ready. The forest is connected again, and the river is calling you onward.':kind==='flow'?'Current redirected! Pearl of Flow recovered; the passage is open.':'The shells resonate! The fish can hear their way home. Pearl of Harmony recovered.'):'Experiment freely. You can retry as often as you like.'};
 }
 export function newPuzzleAction(s:State,index:number,value?:number):State{
  const k=s.panel;if(k!=='irrigation'&&k!=='planting'&&k!=='kitchen'&&k!=='table')return s;

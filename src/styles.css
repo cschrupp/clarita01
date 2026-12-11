@@ -12,3 +12,5 @@
 .note:disabled{opacity:.55;cursor:wait}
 
 .later-choice{margin:8px auto;padding:10px;border-top:1px solid #78927c;max-width:550px}.later-choice strong{font:700 14px Georgia,serif;color:#ffe3a0}.later-choice button[aria-pressed=true]{background:#d8b968;color:#253a32;border:2px solid #fff0b0}.later-choice .puzzle-buttons{margin:6px 0}.puzzle-map{overflow:visible}
+
+.clue-notebook{margin:12px 0;padding:10px 14px;border:1px solid #a4a174;border-radius:7px;background:#3d5141;color:#f2e7c7;text-align:left}.clue-notebook summary{cursor:pointer;font:700 13px Georgia,serif;color:#ffe4a3}.clue-notebook article{margin:10px 0;padding:8px 0;border-bottom:1px solid #7e8c6d}.clue-notebook article strong{display:block;color:#ffe4a3;font-size:13px}.clue-notebook article small{display:block;color:#b9d9b7;font-size:11px}.clue-notebook p{font:14px/1.45 Georgia,serif;margin:5px 0}

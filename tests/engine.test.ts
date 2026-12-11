@@ -81,3 +81,13 @@ describe('S04 Rain Garden and Festival of Flavors',()=>{
  it('validates invalid actions, does not mutate solved state or cross-scene puzzles',()=>{const s=freshLater();expect(laterAction(s,'irrigation',-1)).toBe(s);expect(laterAction(s,'planting',0,1)).toBe(s);expect(laterAction(s,'table',0,0)).toBe(s);expect(newPuzzleAction({...initial(),panel:'kitchen'},0,1).later).toEqual(s);});
  it('new camera remains within world extents',()=>{expect(chapterCamera({x:0,y:0})).toEqual({x:0,y:0});expect(chapterCamera({x:800,y:420})).toEqual({x:320,y:150});});
 });
+
+import {CLUE_FOR,CLUES,remember,missingClues} from '../src/game/clues';
+import {ECHO_STONE} from '../src/game/aquatic';
+describe('environmental discovery notebook',()=>{
+ it('temple records clue once',()=>{let s=interact({...initial(),player:TEMPLE});for(const i of [0,1,2])s=puzzleAction(s,i);expect(s.clues).toEqual(['flower']);expect(interact(closePuzzle(s)).clues).toEqual(['flower']);});
+ it('blue pencil reveals carving and echo stone records waves',()=>{let s=paint({...water(),hasBlue:true,player:AQUATIC_GROVE});expect(s.clues).toContain('current');s=interact({...s,player:ECHO_STONE});expect(s.clues).toEqual(['current','echoes']);});
+ it('gardener supplies seed labels and cook supplies recipes and seating preference',()=>{expect(interact({...rain(),player:GARDEN.keeper}).clues).toEqual(['plants']);expect(interact({...festival(),player:VILLAGE.cook}).clues).toEqual(['recipes','cookSeat']);});
+ it('each guest supplies a distinct clue',()=>{let s=interact({...festival(),player:VILLAGE.cook});for(const id of ['elder','child','traveler'] as const)s=interact({...s,player:VILLAGE[id]});expect(missingClues(s.clues,'table')).toEqual([]);expect(interact(s).clues).toEqual(s.clues);});
+ it('all clue-based puzzles have sources',()=>{for(const ids of Object.values(CLUE_FOR))for(const id of ids)expect(CLUES[id].source.length).toBeGreaterThan(0);expect(remember(['flower'],'flower')).toEqual(['flower']);});
+});

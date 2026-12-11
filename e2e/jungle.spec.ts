@@ -40,7 +40,7 @@ test('keyboard journey through all four chapters and poem rewards',async({page},
  await walk(page,'y',92);await walk(page,'x',415);await walk(page,'y',160);await page.keyboard.press('c');await expect(page.getByText('The blue color returns!',{exact:false})).toBeVisible();
  await walk(page,'y',250);await walk(page,'x',320);await page.keyboard.press('e');
  await expect(page.getByRole('heading',{name:'Pearl of Flow'})).toBeVisible();await button('Turn sluice 1').click();await button('Turn sluice 2').click();await button('Turn sluice 2').click();await close();
- await walk(page,'x',415);await walk(page,'y',160);await walk(page,'x',675);await walk(page,'y',116);await walk(page,'x',795);await page.keyboard.press('e');
+ await walk(page,'x',415);await walk(page,'y',160);await walk(page,'x',675);await page.keyboard.press('e');await expect(page.locator('.dialogue')).toContainText('Three shell carvings');await walk(page,'y',116);await walk(page,'x',795);await page.keyboard.press('e');
  await expect(page.getByRole('heading',{name:'Pearl of Harmony'})).toBeVisible();await button('Tune shell 1').click();await button('Tune shell 1').click();await button('Tune shell 3').click();await close();
  await expect(page.getByText('Pearls 3/3',{exact:true})).toBeVisible();
  await walk(page,'x',910);await walk(page,'y',155);await page.keyboard.press('e');await reward();
@@ -57,10 +57,10 @@ test('keyboard journey through all four chapters and poem rewards',async({page},
  await walk(page,'x',140);await page.keyboard.press('e');
  await walk(page,'x',315);await page.keyboard.press('e');await expect(page.getByRole('heading',{name:'Flavors of Bolivia'})).toBeVisible();
  for(const [i,n] of ['Salteña','Salteña','Patasca','Patasca'].entries())await page.locator('.later-choice').nth(i).getByRole('button',{name:n,exact:true}).click();await close();
- await walk(page,'x',505);await page.keyboard.press('e');await expect(page.getByRole('heading',{name:'A place for everyone'})).toBeVisible();
+ await walk(page,'x',370);await walk(page,'y',285);await page.keyboard.press('e');await expect(page.locator('.dialogue')).toContainText('quiet corner');await walk(page,'x',510);await walk(page,'y',300);await page.keyboard.press('e');await expect(page.locator('.dialogue')).toContainText('sit beside the elder');await walk(page,'x',570);await walk(page,'y',155);await page.keyboard.press('e');await expect(page.locator('.dialogue')).toContainText('new here');await walk(page,'y',210);await walk(page,'x',505);await page.keyboard.press('e');await expect(page.getByRole('heading',{name:'A place for everyone'})).toBeVisible();
  for(const [i,n] of ['Elder','Child','Cook','Traveler'].entries())await page.locator('.later-choice').nth(i).getByRole('button',{name:n,exact:true}).click();await close();
  await page.screenshot({path:testInfo.outputPath('festival-ready.png')});
- await walk(page,'x',740);await page.keyboard.press('e');await reward();await expect(page.getByText('YOUR TRAVEL JOURNAL · 4 / 6')).toBeVisible();await expect(page.getByText('Four chapters complete.',{exact:false})).toBeVisible();
+ await walk(page,'x',740);await page.keyboard.press('e');await reward();await expect(page.getByText('YOUR TRAVEL JOURNAL · 4 / 6')).toBeVisible();await expect(page.locator('.finish')).toContainText('Four chapters complete.');
 });
 test('mobile viewport and touch cancellation',async({browser},testInfo)=>{
  const context=await browser.newContext({baseURL:'http://127.0.0.1:4173',viewport:{width:390,height:844},isMobile:true,hasTouch:true});

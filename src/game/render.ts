@@ -2,7 +2,7 @@ import {WIDTH,HEIGHT,BIRD,PENCIL,GROVE,PIER,PEARLS,HOME,type State} from './engi
 import {LAND,HOUSE,TREES,ROCKS,GATE,TEMPLE,BRIDGE,MONKEY,TREEHOUSE,camera,nearby,type Rect} from './world';
 import {hero,swimmer,canoe} from './sprite';
 import {GARDEN,VILLAGE,LAND_OBSTACLES,EXIT_GATE,chapterCamera,type LandChapter} from './chapters';
-import {RIVER,WATER,ISLANDS,WATER_ROCKS,REEF_GATE,DIVE,NEXT_DOCK,BLUE,AQUATIC_GROVE,SHELL,FISH,VALVES,RESONANCE,aquaticCamera} from './aquatic';
+import {RIVER,WATER,ISLANDS,WATER_ROCKS,REEF_GATE,DIVE,NEXT_DOCK,BLUE,AQUATIC_GROVE,SHELL,FISH,VALVES,RESONANCE,ECHO_STONE,aquaticCamera} from './aquatic';
 type C=CanvasRenderingContext2D;
 const r=(c:C,x:number,y:number,w:number,h:number,color:string)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);};
 const seed=(x:number,y:number)=>((x*73+y*193)>>>0)%97;
@@ -41,7 +41,7 @@ function jungle(c:C,s:State){
  const mx=MONKEY.x+Math.sin(s.time*.9)*12,my=MONKEY.y;oval(c,mx,my,8,8,'#86563a');oval(c,mx,my-5,5,5,'#d9a779');r(c,mx-3,my-6,1,1,'#493a2b');r(c,mx+2,my-6,1,1,'#493a2b');
  label(c,'MONKEY',MONKEY.x-15,MONKEY.y-15);if(s.monkeyClue){r(c,mx-12,my-21,2,5,'#f7d381');r(c,mx+12,my-21,2,5,'#f7d381');}
  if(s.time-s.birdStart<10.5){for(let i=0;i<4;i++){c.font='bold 13px monospace';c.fillStyle=['#f9dc7c','#94d99c','#a1dded'][i%3];c.fillText('♪',b.x-16+i*10,b.y-25-((s.time*12+i*9)%28));}}
- r(c,TEMPLE.x-22,TEMPLE.y-14,44,28,'#7c8f77');for(let i=0;i<3;i++)r(c,TEMPLE.x-16+i*12,TEMPLE.y-9,8,12,s.puzzles.sunlit?'#ffe498':'#b8d1bc');label(c,'SUN TEMPLE',TEMPLE.x-30,TEMPLE.y-20);
+ r(c,TEMPLE.x-22,TEMPLE.y-14,44,28,'#7c8f77');for(let i=0;i<3;i++)r(c,TEMPLE.x-16+i*12,TEMPLE.y-9,8,12,s.puzzles.sunlit?'#ffe498':'#b8d1bc');label(c,'SUN TEMPLE',TEMPLE.x-30,TEMPLE.y-20);if(s.puzzles.sunlit)for(const [i,h] of [8,13,5].entries())r(c,TEMPLE.x-12+i*10,TEMPLE.y+20-h,6,h,'#f6df89');
  r(c,BRIDGE.x-12,BRIDGE.y-7,24,14,'#725a43');label(c,s.puzzles.bridgeBuilt?'LIVING BRIDGE':'VINE LOOM',BRIDGE.x-28,BRIDGE.y-15);
  if(s.monkeyClue){r(c,TREEHOUSE.x-15,TREEHOUSE.y-22,30,19,'#ad7c43');r(c,TREEHOUSE.x-5,TREEHOUSE.y-21,10,13,'#574d3d');label(c,'HIDDEN TREEHOUSE',TREEHOUSE.x-42,TREEHOUSE.y-28);}
  r(c,858,308,57,24,'#79553c');for(let x=858;x<915;x+=8)r(c,x,309,6,22,'#c3915d');r(c,858,307,57,3,'#e1c38a');label(c,'RIVER PIER',852,297);
@@ -74,12 +74,12 @@ function water(c:C,s:State){
  if(!(s.reefRestored&&s.puzzles.flowSolved)){r(c,REEF_GATE.x,REEF_GATE.y,REEF_GATE.w,REEF_GATE.h,'#677c79');for(let i=0;i<11;i++)oval(c,REEF_GATE.x+10+i%2*14,REEF_GATE.y+i*10,8,7,'#8c9990');}
  else for(let i=0;i<7;i++){oval(c,REEF_GATE.x+4+i*4,REEF_GATE.y-4,5,5,'#64c29e');oval(c,REEF_GATE.x+4+i*4,REEF_GATE.y+REEF_GATE.h+4,5,5,'#64c29e');}
  oval(c,AQUATIC_GROVE.x,AQUATIC_GROVE.y,36,20,s.reefRestored?'#3da98e':'#788c89');for(let i=0;i<7;i++)flower(c,AQUATIC_GROVE.x-26+i*8,AQUATIC_GROVE.y+Math.sin(s.time+i)*3,i,s.reefRestored);
- label(c,s.reefRestored?'LIVING WATER PLANTS':'FADED WATER PLANTS',AQUATIC_GROVE.x-46,AQUATIC_GROVE.y-25);
+ label(c,s.reefRestored?'LIVING WATER PLANTS':'FADED WATER PLANTS',AQUATIC_GROVE.x-46,AQUATIC_GROVE.y-25);if(s.reefRestored){r(c,390,188,49,15,'#3c6262');label(c,'→ THEN ↓',394,198);}
  if(!s.hasBlue){r(c,BLUE.x-8,BLUE.y-3,16,6,'#58b7e7');r(c,BLUE.x+8,BLUE.y-2,4,4,'#f4d39b');label(c,'BLUE PENCIL',BLUE.x-30,BLUE.y-13);}
  if(!s.shellFound){oval(c,SHELL.x,SHELL.y,8,6,'#f2c7a1');for(let i=0;i<3;i++)r(c,SHELL.x-4+i*3,SHELL.y-4,1,7,'#b77c6b');label(c,'SECRET SHELL',SHELL.x-30,SHELL.y-12);}
  for(let i=0;i<(s.puzzles.harmonySolved?22:8);i++){const x=s.puzzles.harmonySolved?700+(i*27+s.time*(12+i%3*3))%248:(i*72+s.time*(10+i%3*3))%540-15,y=s.puzzles.harmonySolved?80+i*29%110+Math.sin(s.time+i)*4:30+i*29%280+Math.sin(s.time+i)*4;r(c,x,y,13,5,['#f4b673','#8cdbd6','#e58c9d'][i%3]);r(c,x-4,y-2,4,9,'#f9cf89');r(c,x+10,y+1,1,1,'#244557');}
  for(let i=0;i<35;i++){const x=12+i*29,y=340-((s.time*(9+i%4)+i*17)%320);c.strokeStyle='#8cdad2';c.strokeRect(Math.round(x),Math.round(y),3,3);}
- if(!s.puzzles.harmonySolved){oval(c,FISH.x,FISH.y-9,9,5,'#ffc66e');label(c,'FRIENDLY FISH',FISH.x-36,FISH.y-18);}else{oval(c,RESONANCE.x+32,RESONANCE.y+18,9,5,'#ffc66e');label(c,'FISH REUNITED',RESONANCE.x-25,RESONANCE.y+35);}r(c,VALVES.x-18,VALVES.y-12,36,24,'#476e68');label(c,'CURRENT SLUICES',VALVES.x-42,VALVES.y-18);for(let i=0;i<3;i++)oval(c,RESONANCE.x-12+i*12,RESONANCE.y-8,6,7,'#ddb0a1');label(c,'RESONANT SHELLS',RESONANCE.x-44,RESONANCE.y-22);
+ if(!s.puzzles.harmonySolved){oval(c,FISH.x,FISH.y-9,9,5,'#ffc66e');label(c,'FRIENDLY FISH',FISH.x-36,FISH.y-18);}else{oval(c,RESONANCE.x+32,RESONANCE.y+18,9,5,'#ffc66e');label(c,'FISH REUNITED',RESONANCE.x-25,RESONANCE.y+35);}r(c,ECHO_STONE.x-21,ECHO_STONE.y-9,42,18,'#385e61');for(const [i,h] of [13,4,8].entries())r(c,ECHO_STONE.x-15+i*12,ECHO_STONE.y+6-h,7,h,'#a8dfd0');label(c,'ECHO STONE',ECHO_STONE.x-29,ECHO_STONE.y-15);r(c,VALVES.x-18,VALVES.y-12,36,24,'#476e68');label(c,'CURRENT SLUICES',VALVES.x-42,VALVES.y-18);for(let i=0;i<3;i++)oval(c,RESONANCE.x-12+i*12,RESONANCE.y-8,6,7,'#ddb0a1');label(c,'RESONANT SHELLS',RESONANCE.x-44,RESONANCE.y-22);
  PEARLS.forEach((p,i)=>{if(!s.pearls.includes(i)){oval(c,p.x,p.y,10,10,'#237a92');oval(c,p.x,p.y,6,6,'#fff0b4');r(c,p.x-1,p.y-3,3,3,'#fff');}});
  const {x,y}=HOME;r(c,x-15,y-25,30,7,'#cba16e');r(c,x-15,y-18,6,34,'#cba16e');r(c,x+9,y-18,6,34,'#cba16e');r(c,x-9,y-18,18,34,s.pearls.length===3&&s.reefRestored?'#a4e7d2':'#264d70');label(c,'RIVER ARCH',x-28,y-30);
  swimmer(c,s.player,s);c.restore();label(c,'EMERALD WATERS · PEARLS '+s.pearls.length+'/3',12,17);
@@ -100,15 +100,15 @@ function laterLand(c:C,s:State,kind:LandChapter){
  for(const yy of [145,268]){r(c,440,yy,75,25,s.later.planted?'#578e4e':'#827456');if(s.later.planted)for(let i=0;i<7;i++)flower(c,444+i*10,yy+10,i);}
  oval(c,GARDEN.frog.x,GARDEN.frog.y,35,21,'#419c99');oval(c,GARDEN.frog.x,GARDEN.frog.y-5,9,6,'#8fca58');r(c,GARDEN.frog.x-6,GARDEN.frog.y-12,4,4,'#cbe57c');r(c,GARDEN.frog.x+3,GARDEN.frog.y-12,4,4,'#cbe57c');
  for(const [key,q] of Object.entries(GARDEN))label(c,({keeper:'GARDENER',water:'RAIN CISTERN',beds:'PLANTING BEDS',frog:'LITTLE FROG',exit:'RIVER DOCK'} as Record<string,string>)[key],q.x-28,q.y-30);
- r(c,129,192,12,18,'#9f7650');r(c,130,183,10,10,'#e4b58d');
+ for(const [i,col] of ['#f7d76b','#79b272','#81cbd2'].entries()){r(c,151+i*9,190,7,10,'#e3d4a5');r(c,152+i*9,191,5,5,col);}r(c,129,192,12,18,'#9f7650');r(c,130,183,10,10,'#e4b58d');
  for(let i=0;i<65;i++){const x=(i*97+s.time*28)%800,y=(i*43+s.time*95)%420;r(c,x,y,1,6,'#a2d1c2');}
  }else{
  for(let i=0;i<16;i++){const x=35+i*49;r(c,x,166,2,23,'#74573b');r(c,x,166,10,7,['#d98f69','#eac46d','#699c8f'][i%3]);}
  const q=VILLAGE.kitchen;r(c,q.x-32,q.y-8,64,20,'#9c704d');oval(c,q.x-12,q.y-4,10,6,'#e7ad65');oval(c,q.x+14,q.y-4,10,6,'#765644');
  const t=VILLAGE.table;r(c,t.x-38,t.y-14,76,28,'#87563b');r(c,t.x-34,t.y-12,68,24,'#e7c794');
  for(let i=0;i<4;i++){oval(c,t.x-25+i*17,t.y,6,5,s.later.cooked?'#e8a964':'#c8c0a1');if(s.later.tableReady){r(c,t.x-30+i*18,t.y+18,10,12,['#8c734b','#d18b72','#65888a','#c29a55'][i]);r(c,t.x-28+i*18,t.y+11,6,7,'#e5b18c');}}
- r(c,135,190,12,18,'#a85d43');r(c,136,181,10,10,'#e6b28a');r(c,435,320,12,18,'#678c69');r(c,436,312,10,10,'#e5b18a');oval(c,450,329,10,7,'#a0784c');
- for(const [key,q] of Object.entries(VILLAGE))label(c,({cook:'VILLAGE COOK',kitchen:'KITCHEN',table:'GATHERING TABLE',musician:'MUSICIAN',exit:'LANTERN ARCH'} as Record<string,string>)[key],q.x-30,q.y-30);
+ for(const [q,col] of [[VILLAGE.elder,'#9381a4'],[VILLAGE.child,'#d8b55a'],[VILLAGE.traveler,'#518e9a']] as const){r(c,q.x-5,q.y-16,11,16,col);r(c,q.x-4,q.y-23,9,9,'#dfb091');}r(c,153,187,17,12,'#f3dbaa');r(c,135,190,12,18,'#a85d43');r(c,136,181,10,10,'#e6b28a');r(c,435,320,12,18,'#678c69');r(c,436,312,10,10,'#e5b18a');oval(c,450,329,10,7,'#a0784c');
+ for(const [key,q] of Object.entries(VILLAGE))label(c,({cook:'VILLAGE COOK',kitchen:'KITCHEN',table:'GATHERING TABLE',musician:'MUSICIAN',elder:'ELDER',child:'CHILD',traveler:'TRAVELER',exit:'LANTERN ARCH'} as Record<string,string>)[key],q.x-30,q.y-30);
  if(s.later.tableReady)for(let i=0;i<20;i++){const x=450+i*17%145,y=175+i*29%65;r(c,x,y,2,2,['#ffe5a0','#f2a88e','#b8e6a2'][i%3]);}
  }
  hero(c,s.player,s);c.restore();label(c,rain?'THE RAIN GARDEN':'FESTIVAL OF FLAVORS',12,17);
