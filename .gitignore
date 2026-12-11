@@ -7,3 +7,9 @@ coverage/
 public/family/
 public/private/
 private/
+
+test-results/
+playwright-report/
+
+# Music recordings require individual license review; never commit raw audio by default.
+public/audio/

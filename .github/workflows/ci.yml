@@ -8,16 +8,34 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
+      - name: Prepare optional licensed wildlife recording
+        run: |
+          mkdir -p public/sfx
+          if curl --fail --location --max-time 20 --retry 1 'https://audio.sfxjar.com/audio/inat-571762.mp3' -o /tmp/capuchin-source.mp3; then
+            ffmpeg -hide_banner -loglevel error -y -i /tmp/capuchin-source.mp3 -t 4 -af 'afade=t=in:st=0:d=0.05,afade=t=out:st=3.7:d=0.3' -ac 1 -ar 22050 -b:a 48k public/sfx/capuchin.mp3 || rm -f public/sfx/capuchin.mp3
+          else
+            echo 'Recording unavailable; game uses its explicitly synthetic fallback.'
+          fi
       - run: npm test
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with:
           name: clarita-preview
           path: dist/
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Browser walkthrough
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clarita-browser-evidence
+          path: test-results/
+          if-no-files-found: warn
