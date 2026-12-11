@@ -2,7 +2,8 @@ import {clamp,distance,type Vec,type Rect} from './world';
 export type LandChapter='rain'|'festival';
 export type NewPuzzle='irrigation'|'planting'|'kitchen'|'table';
 export const GARDEN_START={x:45,y:210}, VILLAGE_START={x:45,y:210};
-export const GARDEN={keeper:{x:135,y:210},water:{x:290,y:210},beds:{x:470,y:210},frog:{x:300,y:340},exit:{x:740,y:210}};
+export const GARDEN_BEDS:Rect[]=[{x:440,y:145,w:75,h:25},{x:440,y:268,w:75,h:25}];
+export const GARDEN={keeper:{x:135,y:210},water:{x:290,y:210},beds:{x:477,y:157},frog:{x:300,y:340},exit:{x:740,y:210}};
 export const VILLAGE={cook:{x:140,y:210},kitchen:{x:315,y:210},table:{x:505,y:210},musician:{x:440,y:340},elder:{x:370,y:285},child:{x:510,y:300},traveler:{x:570,y:155},exit:{x:740,y:210}};
 export const CHAPTER_WIDTH=800,CHAPTER_HEIGHT=420;
 export const LAND_OBSTACLES:Record<LandChapter,Rect[]>={rain:[{x:130,y:36,w:110,h:90},{x:345,y:38,w:100,h:75},{x:470,y:310,w:90,h:80},{x:630,y:0,w:30,h:165},{x:630,y:255,w:30,h:165}],festival:[{x:130,y:35,w:110,h:90},{x:295,y:36,w:115,h:92},{x:490,y:35,w:110,h:90},{x:630,y:0,w:30,h:165},{x:630,y:255,w:30,h:165}]};
@@ -16,7 +17,8 @@ export function chapterSlide(p:Vec,delta:Vec,chapter:LandChapter,open:boolean){
  const y={x:q.x,y:clamp(q.y+delta.y,16,404)};return chapterSolid(y,chapter,open)?q:y;
 }
 export const chapterCamera=(p:Vec)=>({x:Math.round(clamp(p.x-240,0,320)),y:Math.round(clamp(p.y-135,0,150))});
-export function chapterNearby(p:Vec,chapter:LandChapter){return Object.entries(chapter==='rain'?GARDEN:VILLAGE).find(([,v])=>distance(p,v)<32)?.[0];}
+export function nearBed(p:Vec){return GARDEN_BEDS.some(b=>p.x>=b.x-12&&p.x<=b.x+b.w+12&&p.y>=b.y-12&&p.y<=b.y+b.h+12);}
+export function chapterNearby(p:Vec,chapter:LandChapter){if(chapter==='rain'&&nearBed(p))return 'beds';return Object.entries(chapter==='rain'?GARDEN:VILLAGE).find(([id,v])=>id!=='beds'&&distance(p,v)<32)?.[0];}
 // N=1,E=2,S=4,W=8. Source west of cell 3; two outlets east of cells 2 and 8.
 export const PIPE_INITIAL=[0,12,10,10,11,0,0,6,10];
 export const ROTATABLE=[1,4,7];

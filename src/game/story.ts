@@ -5,7 +5,15 @@ export function storyBeat(s:State):{title:string;purpose:string;hint:string}{
  if(s.scene==='waterReward')return {title:'The river remembers',purpose:'Clear water flows through the cavern again, carrying the echoes of its inhabitants downstream.',hint:'Take a moment to remember this place.'};
  if(s.scene==='rainReward')return {title:'The scent of home',purpose:'The garden is alive again. Its wet earth brings a familiar feeling back to Clarita.',hint:'Read the next page of the journey.'};
  if(s.scene==='festivalReward')return {title:'A place at the table',purpose:'The village is full of warmth, laughter and familiar food. Home is also the people who welcome us.',hint:'Read the next page of the journey.'};
- if(s.scene==='complete')return {title:'The river widens',purpose:'The village waves goodbye. Beyond the bend lie the Brazilian shores.',hint:'The coastal chapter is still to come.'};
+ if(s.scene==='coastReward')return {title:'Together on the Brazilian shore',purpose:'The castle and ocean bring back the joy of traveling together with family.',hint:'Read the fifth page of the journey.'};
+ if(s.scene==='complete')return {title:'Almost home',purpose:'The river carries the last memory toward Grandma’s house.',hint:'The final chapter is next.'};
+ if(s.scene==='coast'){
+ if(!s.coast.bridgeReady)return {title:'Bem-vinda ao Brasil!',purpose:'Colorful towers and a familiar park recall a joyful trip. The pirate crossing leads toward the sea.',hint:'Visit the castle sign, enjoy the Ferris wheel if you like, and inspect the missing planks at the crossing.'};
+ if(!s.coast.beachReady)return {title:'A beach for the little turtles',purpose:'The conservation display explains how to keep a beach safe for hatchlings. Let the small turtles find the ocean themselves.',hint:'Visit the Casa do Projeto Tamar-inspired display, then the beach lanterns.'};
+ return {title:'The Atlantic calls',purpose:'The beach is clear and dark. The little turtles have reached the water.',hint:'Follow the shore to the dive point.'};
+ }
+ if(s.scene==='ocean')return {title:'Follow the ocean current',purpose:'A sea turtle and the flowing water reveal the safe route through the reefs.',hint:s.coast.turtleSeen?'Follow the current north through the second reef to the sheltered cove.':'Follow the current through the lower opening to observe the sea turtle from a distance.'};
+ if(s.scene==='river'&&s.journal.includes('festival'))return {title:'Toward Brazil',purpose:'The river widens, carrying memories of family trips to the Brazilian coast.',hint:'Paddle east to the coastal dock.'};
  if(s.scene==='rain'){
  if(!s.later.irrigated)return {title:'A garden waiting for rain',purpose:'The rain has returned, but the garden cannot hold its water. Help the gardener reconnect the old channels.',hint:'Speak to the gardener and turn the channels at the cistern.'};
  if(!s.later.planted)return {title:'Every seed needs a home',purpose:'Water reaches both beds. Find the right conditions for each seed, then watch the garden come alive.',hint:'Ask the gardener about seed labels, then visit the planting beds.'};

@@ -4,18 +4,19 @@ export {WIDTH,HEIGHT,BIRD,PENCIL,GROVE,PIER,LAND,PEARLS,HOME};export type {Vec};
 import {freshPuzzles,setPuzzle,canBridge,nextReward,type Puzzle,type PuzzleState,type Chapter,type RewardStep} from './puzzles';
 import {GARDEN_START,VILLAGE_START,chapterSlide,chapterNearby,freshLater,laterAction,laterDone,type LaterState,type NewPuzzle} from './chapters';
 import {CLUES,remember,type ClueId} from './clues';
-export type Scene='jungle'|'chapter'|'river'|'water'|'waterReward'|'rain'|'rainReward'|'festival'|'festivalReward'|'complete';
+import {COAST,COAST_START,OCEAN,OCEAN_START,coastSlide,coastNearby,oceanStep,freshCoast,coastAction,type CoastState,type CoastPanel} from './coast';
+export type Scene='jungle'|'chapter'|'river'|'water'|'waterReward'|'rain'|'rainReward'|'festival'|'festivalReward'|'coast'|'ocean'|'coastReward'|'complete';
 export type Note='sun'|'leaf'|'sky';
 export type Facing='up'|'down'|'left'|'right';
 export type GameEvent='song'|'pencil'|'restore'|'chapter'|'dive'|'pearl'|'finish'|'wrong'|'correct'|'canoe'|'shell'|'monkey'|'rain'|'festival';
-export type State={scene:Scene;player:Vec;velocity:Vec;time:number;notes:Note[];heard:boolean;gate:boolean;hasPencil:boolean;restored:boolean;hasBlue:boolean;reefRestored:boolean;shellFound:boolean;puzzles:PuzzleState;panel:Puzzle|NewPuzzle|null;later:LaterState;clues:ClueId[];rewardStep:RewardStep;birdRound:number;birdStart:number;monkeyClue:boolean;pearls:number[];journal:string[];message:string;facing:Facing;walking:boolean;events:GameEvent[]};
+export type State={scene:Scene;player:Vec;velocity:Vec;time:number;notes:Note[];heard:boolean;gate:boolean;hasPencil:boolean;restored:boolean;hasBlue:boolean;reefRestored:boolean;shellFound:boolean;puzzles:PuzzleState;panel:Puzzle|NewPuzzle|CoastPanel|null;later:LaterState;coast:CoastState;clues:ClueId[];rewardStep:RewardStep;birdRound:number;birdStart:number;monkeyClue:boolean;pearls:number[];journal:string[];message:string;facing:Facing;walking:boolean;events:GameEvent[]};
 export const SONG:Note[]=['leaf','sky','sun','sky'];
 export const DUET:Note[]=['sun','leaf','sky','sun','sky','leaf'];
 export const answerFor=(round:number)=>round===0?SONG:DUET;
 export const STEP=1/60;
-export function initial():State{return {scene:'jungle',player:{...SPAWN},velocity:{x:0,y:0},time:0,notes:[],heard:false,gate:false,hasPencil:false,restored:false,hasBlue:false,reefRestored:false,shellFound:false,puzzles:freshPuzzles(),panel:null,later:freshLater(),clues:[],rewardStep:'poem',birdRound:0,birdStart:-100,monkeyClue:false,pearls:[],journal:[],message:'The forest seems familiar, but something is missing. Follow the sandy path to the bird and listen to what it remembers.',facing:'down',walking:false,events:[]};}
+export function initial():State{return {scene:'jungle',player:{...SPAWN},velocity:{x:0,y:0},time:0,notes:[],heard:false,gate:false,hasPencil:false,restored:false,hasBlue:false,reefRestored:false,shellFound:false,puzzles:freshPuzzles(),panel:null,later:freshLater(),coast:freshCoast(),clues:[],rewardStep:'poem',birdRound:0,birdStart:-100,monkeyClue:false,pearls:[],journal:[],message:'The forest seems familiar, but something is missing. Follow the sandy path to the bird and listen to what it remembers.',facing:'down',walking:false,events:[]};}
 export function move(s:State,input:Vec,dt=STEP):State{
- if(s.scene==='chapter'||s.scene==='waterReward'||s.scene==='rainReward'||s.scene==='festivalReward'||s.scene==='complete'||s.panel)return s.events.length?{...s,events:[]}:s;
+ if(s.scene==='chapter'||s.scene==='waterReward'||s.scene==='rainReward'||s.scene==='festivalReward'||s.scene==='coastReward'||s.scene==='complete'||s.panel)return s.events.length?{...s,events:[]}:s;
  dt=Number.isFinite(dt)?clamp(dt,0,.05):0;
  const l=Math.max(1,Math.hypot(input.x,input.y)),x=input.x/l,y=input.y/l,t=s.time+dt;
  const facing:Facing=Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):y?(y>0?'down':'up'):s.facing;
@@ -27,6 +28,8 @@ export function move(s:State,input:Vec,dt=STEP):State{
  const player=chapterSlide(s.player,{x:x*100*dt,y:y*100*dt},s.scene,s.scene==='rain'?s.later.planted:s.later.tableReady);
  return {...s,player,time:t,facing,walking:distance(player,s.player)>.001,events:[]};
  }
+ if(s.scene==='coast'){const player=coastSlide(s.player,{x:x*100*dt,y:y*100*dt},s.coast);return {...s,player,time:t,facing,walking:distance(player,s.player)>.001,events:[]};}
+ if(s.scene==='ocean'){const {player,velocity}=oceanStep(s.player,s.velocity,{x,y},dt);const actualFacing:Facing=Math.abs(velocity.x)>Math.abs(velocity.y)?(velocity.x>0?'right':'left'):Math.abs(velocity.y)>8?(velocity.y>0?'down':'up'):facing;return {...s,player,velocity,time:t,facing:actualFacing,walking:false,events:[]};}
  const {player,velocity}=aquaticStep(s.player,s.velocity,{x,y},dt,t,s.scene,s.reefRestored&&s.puzzles.flowSolved);
  const actualFacing:Facing=Math.abs(velocity.x)>Math.abs(velocity.y)?(velocity.x>0?'right':'left'):Math.abs(velocity.y)>8?(velocity.y>0?'down':'up'):facing;
  if(s.scene==='river')return {...s,player,velocity,time:t,facing:actualFacing,walking:false,events:[]};
@@ -50,7 +53,7 @@ export function interact(s:State):State{
  }
  return {...s,events:[],message:'Explore the jungle; look for the bird, pencil, faded grove and pier.'};
  }
- if(s.scene==='chapter'||s.scene==='waterReward'||s.scene==='rainReward'||s.scene==='festivalReward')return {...s,events:[]};
+ if(s.scene==='chapter'||s.scene==='waterReward'||s.scene==='rainReward'||s.scene==='festivalReward'||s.scene==='coastReward')return {...s,events:[]};
  if(s.scene==='rain'){
  const id=chapterNearby(s.player,'rain');
  if(id==='keeper')return {...s,later:{...s.later,keeperMet:true},clues:remember(s.clues,'plants'),events:[],message:'The gardener smiles at Clarita. Rain has filled the old cistern, but the channels are broken. Two beds are thirsty. Can you guide the water to both? '+CLUES.plants.text};
@@ -70,10 +73,26 @@ export function interact(s:State):State{
  if(id==='exit'){if(!s.later.tableReady)return {...s,events:[],message:'There is still room to make the gathering welcoming.'};return {...s,scene:'festivalReward',rewardStep:'poem',walking:false,events:['chapter'],message:'Everyone is welcome at the table. Clarita remembers what it feels like to belong.'};}
  return {...s,events:[],message:'Follow the warm smell from the village kitchen.'};
  }
+ if(s.scene==='coast'){
+ const id=coastNearby(s.player);
+ if(id==='castle')return {...s,coast:{...s.coast,mapSeen:true},clues:remember(s.clues,'parkMap'),events:[],message:'Bem-vinda! (Welcome!) The colorful Castelo das Nações reminds Clarita of a joyful family trip. '+CLUES.parkMap.text};
+ if(id==='wheel')return {...s,panel:'wheel',coast:{...s.coast,wheelSeen:true,mapSeen:true},clues:remember(s.clues,'parkMap'),events:[],message:'From the Roda-Gigante, the Atlantic shines beyond the pirate island. Enjoy the view for as long as you like.'};
+ if(id==='bridge')return {...s,panel:'pirateBridge',events:[],message:'A little crossing in this magical memory needs repairing. Compare the lengths of the missing planks to the gaps in the bridge.'};
+ if(id==='tamar')return {...s,coast:{...s.coast,tamarSeen:true},clues:remember(s.clues,'turtleCare'),events:[],message:'At the Casa do Projeto Tamar, Clarita reads about sea turtles. '+CLUES.turtleCare.text};
+ if(id==='lights')return {...s,panel:'beachLights',events:[],message:'In this imagined beach adventure, help the hatchlings reach the ocean on their own. Inspect the lantern beams and litter on the sand.'};
+ if(id==='dive'){if(!s.coast.beachReady)return {...s,events:[],message:'Make the beach path safe and dark first.'};return {...s,scene:'ocean',player:{...OCEAN_START},velocity:{x:0,y:0},facing:'right',events:['dive'],message:'The little turtles have reached the ocean. A sea turtle farther offshore seems to know the way through the reefs. Swim at a respectful distance.'};}
+ return {...s,events:[],message:'Explore the park. Follow the colorful castle, wheel and pirate crossing toward the turtle exhibit.'};
+ }
+ if(s.scene==='ocean'){
+ if(closeTo(s.player,OCEAN.turtle,48))return {...s,coast:{...s.coast,turtleSeen:true},clues:remember(s.clues,'oceanRoute'),events:s.coast.turtleSeen?[]:['shell'],message:'The sea turtle swims onward without being disturbed. '+CLUES.oceanRoute.text};
+ if(closeTo(s.player,OCEAN.cove,40)){if(!s.coast.turtleSeen)return {...s,events:[],message:'Follow the current back toward the sea turtle to discover the route.'};return {...s,scene:'coastReward',rewardStep:'poem',walking:false,velocity:{x:0,y:0},events:['chapter'],message:'At sunset, the shore brings back memories of Brazil with Grandma and cousins. Another page returns.'};}
+ return {...s,events:[],message:'Follow the luminous current around the reefs toward the sheltered cove.'};
+ }
  if(s.scene==='river'){
   if(!s.journal.includes('rain')&&closeTo(s.player,DIVE,36))return {...s,scene:'water',player:{...WATER_START},velocity:{x:0,y:0},facing:'right',events:['dive'],message:'Swim freely. Find the blue pencil, restore the water plants and recover three pearls.'};
   if(closeTo(s.player,NEXT_DOCK,34)){
    if(!s.journal.includes('water'))return {...s,events:[],message:'Visit Emerald Waters before continuing down the river.'};
+   if(s.journal.includes('festival'))return {...s,scene:'coast',player:{...COAST_START},velocity:{x:0,y:0},facing:'right',events:[],message:'The river opens into the Atlantic. A familiar colorful castle rises above the Brazilian shore.'};
    if(s.journal.includes('rain'))return {...s,scene:'festival',player:{...VILLAGE_START},velocity:{x:0,y:0},facing:'right',events:[],message:'A village courtyard welcomes you. The cook needs a hand preparing a gathering.'};
    return {...s,scene:'rain',player:{...GARDEN_START},velocity:{x:0,y:0},facing:'right',events:[],message:'The scent of rain leads Clarita into a quiet garden. Find the gardener.'};
   }
@@ -82,7 +101,7 @@ export function interact(s:State):State{
  if(s.scene==='water'){
   if(closeTo(s.player,FISH,30)){return {...s,puzzles:{...s.puzzles,discovery:true},pearls:s.pearls.includes(0)?s.pearls:[...s.pearls,0],events:s.pearls.includes(0)?[]:['pearl'],message:'The friendly fish reveals the Pearl of Discovery! It has been searching for its friends since the current stopped flowing.'};}
   if(closeTo(s.player,VALVES,35)){if(!s.reefRestored)return {...s,events:[],message:'Restore the faded water plants before routing the current.'};return {...s,panel:'flow',events:[],message:'The fish need fresh water to reach their home. Turn the old sluices so the river can flow through the eastern cavern again.'};}
-  if(closeTo(s.player,ECHO_STONE,26))return {...s,clues:remember(s.clues,'echoes'),events:[],message:CLUES.echoes.text};
+  if(closeTo(s.player,ECHO_STONE,42))return {...s,clues:remember(s.clues,'echoes'),events:[],message:CLUES.echoes.text};
   if(closeTo(s.player,RESONANCE,35)){return {...s,panel:'harmony',events:[],message:'The shells once called the fish home. Match their waves to bring the river’s song back to life.'};}
   if(closeTo(s.player,BLUE,34))return {...s,hasBlue:true,events:s.hasBlue?[]:['pencil'],message:'Blue pencil recovered! Restore the faded water plants farther east.'};
   if(closeTo(s.player,AQUATIC_GROVE,35))return {...s,clues:s.reefRestored?remember(s.clues,'current'):s.clues,events:[],message:s.reefRestored?CLUES.current.text:s.hasBlue?'Use the blue pencil (C) to restore the plants and open the passage.':'Find the blue pencil first.'};
@@ -119,7 +138,7 @@ export function sing(s:State,note:Note):State{
 export function puzzleAction(s:State,index:number):State{
  if(!s.panel)return s;
  const kind=s.panel;
- if(kind==='irrigation'||kind==='planting'||kind==='kitchen'||kind==='table')return s;
+ if(kind==='irrigation'||kind==='planting'||kind==='kitchen'||kind==='table'||kind==='pirateBridge'||kind==='beachLights'||kind==='wheel')return s;
  if(kind==='bridge'&&!canBridge(s.puzzles,s.hasPencil,s.restored))return s;
  if(kind==='flow'&&!s.reefRestored)return s;
  const puzzles=setPuzzle(s.puzzles,kind,index);
@@ -136,11 +155,16 @@ export function newPuzzleAction(s:State,index:number,value?:number):State{
  const message=done?(k==='irrigation'?'Both beds are receiving water! Now help the seedlings find the right places.':k==='planting'?'The garden blooms. The rain has brought the colors back.':k==='kitchen'?'The kitchen smells like home. Now make a place for every guest.':'The table is ready, and everyone has a place. The gathering can begin.'):'Take your time. You can change any choice.';
  return {...s,later,events:newly?['restore']:[],message};
 }
+export function coastPuzzleAction(s:State,index:number,value?:number):State{
+ if(s.scene!=='coast'||(s.panel!=='pirateBridge'&&s.panel!=='beachLights'))return s;
+ const coast=coastAction(s.coast,s.panel,index,value),done=s.panel==='pirateBridge'?coast.bridgeReady:coast.beachReady,was=s.panel==='pirateBridge'?s.coast.bridgeReady:s.coast.beachReady;
+ return {...s,coast,events:done&&!was?['restore']:[],message:done?(s.panel==='pirateBridge'?'The planks fit! Cross to the turtle exhibit.':'The beach is dark and clear. The hatchlings find their way to the sea on their own.'):'Observe what changes. You can revise each choice.'};
+}
 export function closePuzzle(s:State):State{return {...s,panel:null,events:[]};}
 export function advanceReward(s:State):State{
- if(s.scene!=='chapter'&&s.scene!=='waterReward'&&s.scene!=='rainReward'&&s.scene!=='festivalReward')return s;
+ if(s.scene!=='chapter'&&s.scene!=='waterReward'&&s.scene!=='rainReward'&&s.scene!=='festivalReward'&&s.scene!=='coastReward')return s;
  const step=nextReward(s.rewardStep);if(step)return {...s,rewardStep:step,events:[]};
- const chapter:Chapter=s.scene==='chapter'?'jungle':s.scene==='waterReward'?'water':s.scene==='rainReward'?'rain':'festival';
- if(chapter==='festival')return {...s,scene:'complete',rewardStep:'poem',journal:s.journal.includes(chapter)?s.journal:[...s.journal,chapter],walking:false,events:['finish'],message:'Four chapters complete. Beyond the village the river leads toward the Brazilian shores.'};
- return {...s,scene:'river',rewardStep:'poem',player:chapter==='jungle'||chapter==='rain'?{...RIVER_START}:{x:DIVE.x+55,y:DIVE.y},velocity:{x:0,y:0},facing:'right',journal:s.journal.includes(chapter)?s.journal:[...s.journal,chapter],events:['canoe'],message:chapter==='jungle'?'Paddle downstream to the Emerald Waters dock. Interact to dive.':chapter==='rain'?'Follow the river to the festival village.':'Emerald Waters restored! Paddle to the next dock, or revisit the dive site.'};
+ const chapter:Chapter=s.scene==='chapter'?'jungle':s.scene==='waterReward'?'water':s.scene==='rainReward'?'rain':s.scene==='festivalReward'?'festival':'coast';
+ if(chapter==='coast')return {...s,scene:'complete',rewardStep:'poem',journal:s.journal.includes(chapter)?s.journal:[...s.journal,chapter],walking:false,events:['finish'],message:'Five chapters complete. The last page waits at Grandma’s house.'};
+ return {...s,scene:'river',rewardStep:'poem',player:chapter==='jungle'||chapter==='rain'||chapter==='festival'?{...RIVER_START}:{x:DIVE.x+55,y:DIVE.y},velocity:{x:0,y:0},facing:'right',journal:s.journal.includes(chapter)?s.journal:[...s.journal,chapter],events:['canoe'],message:chapter==='jungle'?'Paddle downstream to the Emerald Waters dock. Interact to dive.':chapter==='rain'?'Follow the river to the festival village.':chapter==='festival'?'The river widens toward Brazil. Follow the next dock.':'Emerald Waters restored! Paddle to the next dock, or revisit the dive site.'};
 }

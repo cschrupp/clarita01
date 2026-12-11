@@ -10,12 +10,12 @@ async function walk(page:Page,axis:'x'|'y',target:number){
  try{await expect.poll(async()=>sign*((await get())-target),{timeout:18000,intervals:[80]}).toBeGreaterThanOrEqual(-4);}
  finally{await page.keyboard.up(key);}await page.waitForTimeout(220);
 }
-test('keyboard journey through all four chapters and poem rewards',async({page},testInfo)=>{
- test.setTimeout(200000);
+test('keyboard journey through five chapters and poem rewards',async({page},testInfo)=>{
+ test.setTimeout(280000);
  await page.goto('/');await page.getByRole('button',{name:'Begin the journey'}).click();
  const button=(name:string)=>page.getByRole('button',{name,exact:true});
  const close=async()=>{await button('Continue exploring').click();};
- const reward=async()=>{await expect(page.getByRole('heading',{name:"Where I'm From"})).toBeVisible();await page.screenshot({path:testInfo.outputPath('poem-'+(await page.locator('canvas').getAttribute('data-scene'))+'.png')});await page.getByRole('button',{name:'Continue to family memories'}).click();await expect(page.getByRole('heading',{name:'A little piece of home'})).toBeVisible();const festival=await page.locator('canvas').getAttribute('data-scene')==='festivalReward';await page.getByRole('button',{name:festival?'Continue the journey':'Continue by canoe'}).click();};
+ const reward=async()=>{await expect(page.getByRole('heading',{name:"Where I'm From"})).toBeVisible();await page.screenshot({path:testInfo.outputPath('poem-'+(await page.locator('canvas').getAttribute('data-scene'))+'.png')});await page.getByRole('button',{name:'Continue to family memories'}).click();await expect(page.getByRole('heading',{name:'A little piece of home'})).toBeVisible();const festival=await page.locator('canvas').getAttribute('data-scene')==='coastReward';await page.getByRole('button',{name:festival?'Continue the journey':'Continue by canoe'}).click();};
  await walk(page,'x',165);await walk(page,'y',75);await page.keyboard.press('e');
  await button('SUN').click();await expect(page.getByText('Try again:',{exact:false}).or(page.getByText('Try again.',{exact:false}))).toBeVisible();
  for(const n of ['LEAF','SKY','SUN','SKY','SUN','LEAF','SKY','SUN','SKY','LEAF'])await button(n).click();
@@ -40,7 +40,7 @@ test('keyboard journey through all four chapters and poem rewards',async({page},
  await walk(page,'y',92);await walk(page,'x',415);await walk(page,'y',160);await page.keyboard.press('c');await expect(page.getByText('The blue color returns!',{exact:false})).toBeVisible();
  await walk(page,'y',250);await walk(page,'x',320);await page.keyboard.press('e');
  await expect(page.getByRole('heading',{name:'Pearl of Flow'})).toBeVisible();await button('Turn sluice 1').click();await button('Turn sluice 2').click();await button('Turn sluice 2').click();await close();
- await walk(page,'x',415);await walk(page,'y',160);await walk(page,'x',675);await page.keyboard.press('e');await expect(page.locator('.dialogue')).toContainText('Three shell carvings');await walk(page,'y',116);await walk(page,'x',795);await page.keyboard.press('e');
+ await walk(page,'x',415);await walk(page,'y',160);await walk(page,'x',675);await walk(page,'y',160);await page.keyboard.press('e');await expect(page.locator('.dialogue')).toContainText('Three shell carvings');await walk(page,'y',116);await walk(page,'x',795);await page.keyboard.press('e');
  await expect(page.getByRole('heading',{name:'Pearl of Harmony'})).toBeVisible();await button('Tune shell 1').click();await button('Tune shell 1').click();await button('Tune shell 3').click();await close();
  await expect(page.getByText('Pearls 3/3',{exact:true})).toBeVisible();
  await walk(page,'x',910);await walk(page,'y',155);await page.keyboard.press('e');await reward();
@@ -50,9 +50,9 @@ test('keyboard journey through all four chapters and poem rewards',async({page},
  await walk(page,'x',135);await page.keyboard.press('e');await expect(page.getByText('The gardener smiles',{exact:false})).toBeVisible();
  await walk(page,'x',290);await page.keyboard.press('e');await expect(page.getByRole('heading',{name:'The thirsty garden'})).toBeVisible();await page.screenshot({path:testInfo.outputPath('irrigation.png')});
  for(let i=1;i<=3;i++)for(let j=0;j<3;j++)await button('Turn joint '+i).click();await close();
- await walk(page,'x',470);await page.keyboard.press('e');await expect(page.getByRole('heading',{name:'Every seed has a home'})).toBeVisible();
+ await walk(page,'x',477);await walk(page,'y',157);await page.keyboard.press('e');await expect(page.getByRole('heading',{name:'Every seed has a home'})).toBeVisible();
  for(const [i,n] of ['Sunflower','Fern','Water lily'].entries())await page.locator('.later-choice').nth(i).getByRole('button',{name:n,exact:true}).click();await close();
- await walk(page,'x',740);await page.keyboard.press('e');await reward();await expect(page.getByText('YOUR TRAVEL JOURNAL · 3 / 6')).toBeVisible();
+ await walk(page,'y',210);await walk(page,'x',740);await page.keyboard.press('e');await reward();await expect(page.getByText('YOUR TRAVEL JOURNAL · 3 / 6')).toBeVisible();
  await walk(page,'x',905);await page.keyboard.press('e');await expect(page.locator('canvas')).toHaveAttribute('data-scene','festival');
  await walk(page,'x',140);await page.keyboard.press('e');
  await walk(page,'x',315);await page.keyboard.press('e');await expect(page.getByRole('heading',{name:'Flavors of Bolivia'})).toBeVisible();
@@ -60,7 +60,18 @@ test('keyboard journey through all four chapters and poem rewards',async({page},
  await walk(page,'x',370);await walk(page,'y',285);await page.keyboard.press('e');await expect(page.locator('.dialogue')).toContainText('quiet corner');await walk(page,'x',510);await walk(page,'y',300);await page.keyboard.press('e');await expect(page.locator('.dialogue')).toContainText('sit beside the elder');await walk(page,'x',570);await walk(page,'y',155);await page.keyboard.press('e');await expect(page.locator('.dialogue')).toContainText('new here');await walk(page,'y',210);await walk(page,'x',505);await page.keyboard.press('e');await expect(page.getByRole('heading',{name:'A place for everyone'})).toBeVisible();
  for(const [i,n] of ['Elder','Child','Cook','Traveler'].entries())await page.locator('.later-choice').nth(i).getByRole('button',{name:n,exact:true}).click();await close();
  await page.screenshot({path:testInfo.outputPath('festival-ready.png')});
- await walk(page,'x',740);await page.keyboard.press('e');await reward();await expect(page.getByText('YOUR TRAVEL JOURNAL · 4 / 6')).toBeVisible();await expect(page.locator('.finish')).toContainText('Four chapters complete.');
+ await walk(page,'x',740);await page.keyboard.press('e');await reward();await expect(page.getByText('YOUR TRAVEL JOURNAL · 4 / 6')).toBeVisible();await walk(page,'x',905);await page.keyboard.press('e');await expect(page.locator('canvas')).toHaveAttribute('data-scene','coast');
+ await walk(page,'x',135);await page.keyboard.press('e');await expect(page.locator('.dialogue')).toContainText('Castelo das Nações');
+ await walk(page,'x',295);await page.keyboard.press('e');await expect(page.getByRole('heading',{name:'Roda-Gigante'})).toBeVisible();await page.screenshot({path:testInfo.outputPath('wheel.png')});await button('Return to the park').click();
+ await walk(page,'x',435);await page.keyboard.press('e');await expect(page.getByRole('heading',{name:'The pirate crossing'})).toBeVisible();
+ for(const [i,n] of [3,1,2].entries())await button('Gap '+(i+1)+' plank '+n).click();await close();
+ await walk(page,'x',625);await page.keyboard.press('e');await expect(page.locator('.dialogue')).toContainText('Projeto Tamar');
+ await walk(page,'x',825);await page.keyboard.press('e');await expect(page.getByRole('heading',{name:'A safe path to the sea'})).toBeVisible();await page.screenshot({path:testInfo.outputPath('beach.png')});
+ for(let i=1;i<=3;i++)await page.getByRole('button',{name:'Lantern '+i+': beach lit'}).click();
+ for(let i=1;i<=2;i++)await page.getByRole('button',{name:'Litter '+i+': clear'}).click();await close();
+ await walk(page,'x',1040);await page.keyboard.press('e');await expect(page.locator('canvas')).toHaveAttribute('data-scene','ocean');
+ await walk(page,'x',175);await walk(page,'y',230);await walk(page,'x',400);await page.keyboard.press('e');await expect(page.locator('.dialogue')).toContainText('sea turtle swims onward');
+ await walk(page,'x',510);await walk(page,'y',100);await walk(page,'x',910);await page.keyboard.press('e');await reward();await expect(page.getByText('YOUR TRAVEL JOURNAL · 5 / 6')).toBeVisible();await expect(page.locator('.finish')).toContainText('Five chapters complete.');
 });
 test('mobile viewport and touch cancellation',async({browser},testInfo)=>{
  const context=await browser.newContext({baseURL:'http://127.0.0.1:4173',viewport:{width:390,height:844},isMobile:true,hasTouch:true});
