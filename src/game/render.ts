@@ -4,6 +4,7 @@ import {hero,swimmer,canoe} from './sprite';
 import {GARDEN,GARDEN_BEDS,nearBed,VILLAGE,LAND_OBSTACLES,EXIT_GATE,chapterCamera,type LandChapter} from './chapters';
 import {RIVER,WATER,ISLANDS,WATER_ROCKS,REEF_GATE,DIVE,NEXT_DOCK,BLUE,AQUATIC_GROVE,SHELL,FISH,VALVES,RESONANCE,ECHO_STONE,aquaticCamera} from './aquatic';
 import {COAST,COAST_WALLS,PIRATE_GATE,BEACH_GATE,coastCamera,OCEAN,OCEAN_REEFS,OCEAN_ROUTE,oceanCamera} from './coast';
+import {GRANDMA_OBJECTS,HOME_WALLS,homeCamera,homeNearby} from './grandma';
 type C=CanvasRenderingContext2D;
 const r=(c:C,x:number,y:number,w:number,h:number,color:string)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);};
 const seed=(x:number,y:number)=>((x*73+y*193)>>>0)%97;
@@ -59,7 +60,7 @@ function river(c:C,s:State){
  for(let i=0;i<95;i++){const x=(i*43+s.time*15)%960,y=70+i*31%131;r(c,x,y,9+i%9,1,i%3?'#70c6bd':'#b4e2cd');}
  for(let i=0;i<25;i++){const x=20+i*39;palm(c,x,37,s.time);palm(c,x+8,265,s.time);}
  for(const b of ISLANDS){oval(c,b.x+b.w/2,b.y+b.h/2,b.w/2,b.h/2,'#bfc38a');oval(c,b.x+b.w/2,b.y+b.h/2,b.w/2-5,b.h/2-5,'#4f995c');r(c,b.x+13,b.y+10,8,9,'#597b61');}
- for(const [p,name] of [[DIVE,s.journal.includes('rain')?'RIVER OVERLOOK':'EMERALD WATERS'],[NEXT_DOCK,s.journal.includes('festival')?'BRAZILIAN SHORES':s.journal.includes('rain')?'FESTIVAL DOCK':'RAIN GARDEN DOCK']] as const){
+ for(const [p,name] of [[DIVE,s.journal.includes('rain')?'RIVER OVERLOOK':'EMERALD WATERS'],[NEXT_DOCK,s.journal.includes('coast')?'GRANDMA’S DOCK':s.journal.includes('festival')?'BRAZILIAN SHORES':s.journal.includes('rain')?'FESTIVAL DOCK':'RAIN GARDEN DOCK']] as const){
  r(c,p.x-20,p.y-25,40,9,'#72583d');for(let i=0;i<5;i++)r(c,p.x-19+i*8,p.y-24,6,7,'#d5a76e');label(c,name,p.x-39,p.y-32);
  }
  for(let i=0;i<9;i++){const x=(i*117+s.time*10)%960,y=104+i*23%63;oval(c,x,y,5,2,'#b8d3a5');}
@@ -147,4 +148,21 @@ function oceanLand(c:C,s:State){
  const q=OCEAN.cove;oval(c,q.x,q.y,24,27,'#74c5ba');label(c,'SHELTERED COVE',q.x-54,q.y-37);
  swimmer(c,s.player,s);c.restore();label(c,'ATLANTIC OCEAN · FOLLOW THE CURRENT',12,17);
 }
-export function render(c:C,s:State){c.imageSmoothingEnabled=false;if(s.scene==='jungle'||s.scene==='chapter')jungle(c,s);else if(s.scene==='river')river(c,s);else if(s.scene==='water'||s.scene==='waterReward')water(c,s);else if(s.scene==='rain'||s.scene==='rainReward')laterLand(c,s,'rain');else if(s.scene==='festival'||s.scene==='festivalReward')laterLand(c,s,'festival');else if(s.scene==='coast')coastLand(c,s);else if(s.scene==='ocean'||s.scene==='coastReward')oceanLand(c,s);if(s.scene==='complete'){r(c,0,0,480,270,'#173d43');for(let i=0;i<45;i++)oval(c,i*53%480,i*37%270,2,2,'#f4df9e');oval(c,240,109,49,49,'#e8b96b');oval(c,240,109,36,36,'#f5d88e');hero(c,{x:240,y:112},s);label(c,'THE RIVER REMEMBERS',184,185);}}
+function grandmaLand(c:C,s:State){
+ const cam=homeCamera(s.player);c.save();c.translate(-cam.x,-cam.y);
+ r(c,0,0,740,420,'#799965');r(c,185,22,543,376,'#b28a66');r(c,190,27,533,366,'#e2bd8e');
+ for(let y=30;y<393;y+=18)for(let x=190;x<723;x+=50)r(c,x+(y%36?0:15),y,34,1,'#c7a47a');
+ r(c,192,27,529,7,'#aa7755');r(c,192,386,529,7,'#aa7755');for(const b of HOME_WALLS)r(c,b.x,b.y,b.w,b.h,'#a07552');
+ for(const x of [200,463,601]){r(c,x,34,58,39,'#9e7050');r(c,x+4,38,50,31,'#8ec1ae');r(c,x+27,38,3,31,'#f4dfad');r(c,x+4,52,50,3,'#f4dfad');}
+ r(c,0,183,185,48,'#c0a67b');for(let i=0;i<9;i++)flower(c,20+i*15,145,i);
+ palm(c,116,101,s.time);palm(c,51,385,s.time);
+ const pen=GRANDMA_OBJECTS.pencils.rect;r(c,pen.x,pen.y,pen.w,pen.h,'#8c6448');r(c,pen.x+3,pen.y+3,pen.w-6,pen.h-6,'#d4b67d');for(let i=0;i<6;i++)r(c,pen.x+5+i*7,pen.y+6,4,16,['#db786d','#70a76f','#6eadd1','#e5c063','#ad83c6','#f2e3ad'][i]);
+ const kit=GRANDMA_OBJECTS.kitchen.rect;r(c,kit.x,kit.y,kit.w,kit.h,'#956a4f');r(c,kit.x+4,kit.y+3,kit.w-8,kit.h-7,'#e6d2a5');oval(c,kit.x+20,kit.y+16,12,8,'#b78b56');oval(c,kit.x+44,kit.y+16,9,8,'#93684e');
+ const sofa=GRANDMA_OBJECTS.sofa.rect;r(c,sofa.x,sofa.y,sofa.w,sofa.h,'#8b6752');r(c,sofa.x+4,sofa.y+6,sofa.w-8,sofa.h-10,'#ad8172');r(c,sofa.x+8,sofa.y+9,24,12,'#e4b49b');r(c,sofa.x+36,sofa.y+9,24,12,'#e4b49b');
+ const pic=GRANDMA_OBJECTS.pictures.rect;for(let i=0;i<8;i++){const x=pic.x+3+i%4*22,y=pic.y+Math.floor(i/4)*26;r(c,x,y,19,22,'#8b654a');r(c,x+2,y+2,15,18,'#f1e1af');oval(c,x+9,y+8,4,4,'#bf9b79');r(c,x+5,y+12,8,6,['#96a78b','#c68b7a','#9e99ba'][i%3]);}
+ const book=GRANDMA_OBJECTS.book.rect;r(c,book.x,book.y,book.w,book.h,'#93654b');r(c,book.x+5,book.y+4,book.w-10,book.h-8,'#b38959');r(c,book.x+15,book.y+4,20,20,'#f4e1b0');r(c,book.x+35,book.y+4,20,20,'#fff0c9');for(let i=0;i<4;i++){r(c,book.x+18,book.y+8+i*4,13,1,'#b7a284');r(c,book.x+39,book.y+8+i*4,12,1,'#b7a284');}
+ const near=homeNearby(s.player);
+ for(const [id,o] of Object.entries(GRANDMA_OBJECTS)){if(near===id){c.strokeStyle='#fff0b2';c.lineWidth=2;c.strokeRect(o.rect.x-3,o.rect.y-3,o.rect.w+6,o.rect.h+6);}label(c,o.title.toUpperCase(),o.rect.x,o.rect.y+o.rect.h+15);if(s.grandma.seen.includes(id as keyof typeof GRANDMA_OBJECTS))oval(c,o.rect.x+o.rect.w-3,o.rect.y-4,3,3,'#f7d986');}
+ hero(c,s.player,s);c.restore();label(c,'GRANDMA’S HOUSE · WELCOME HOME',12,17);
+}
+export function render(c:C,s:State){c.imageSmoothingEnabled=false;if(s.scene==='jungle'||s.scene==='chapter')jungle(c,s);else if(s.scene==='river')river(c,s);else if(s.scene==='water'||s.scene==='waterReward')water(c,s);else if(s.scene==='rain'||s.scene==='rainReward')laterLand(c,s,'rain');else if(s.scene==='festival'||s.scene==='festivalReward')laterLand(c,s,'festival');else if(s.scene==='coast')coastLand(c,s);else if(s.scene==='ocean'||s.scene==='coastReward')oceanLand(c,s);else if(s.scene==='grandma'||s.scene==='grandmaReward')grandmaLand(c,s);if(s.scene==='complete'){r(c,0,0,480,270,'#173d43');for(let i=0;i<45;i++)oval(c,i*53%480,i*37%270,2,2,'#f4df9e');oval(c,240,109,49,49,'#e8b96b');oval(c,240,109,36,36,'#f5d88e');hero(c,{x:240,y:112},s);label(c,'WELCOME HOME, CLARITA',184,185);}}

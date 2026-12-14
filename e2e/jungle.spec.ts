@@ -10,12 +10,12 @@ async function walk(page:Page,axis:'x'|'y',target:number){
  try{await expect.poll(async()=>sign*((await get())-target),{timeout:18000,intervals:[80]}).toBeGreaterThanOrEqual(-4);}
  finally{await page.keyboard.up(key);}await page.waitForTimeout(220);
 }
-test('keyboard journey through five chapters and poem rewards',async({page},testInfo)=>{
- test.setTimeout(280000);
+test('keyboard journey through all six chapters and poem rewards',async({page},testInfo)=>{
+ test.setTimeout(330000);
  await page.goto('/');await page.getByRole('button',{name:'Begin the journey'}).click();
  const button=(name:string)=>page.getByRole('button',{name,exact:true});
  const close=async()=>{await button('Continue exploring').click();};
- const reward=async()=>{await expect(page.getByRole('heading',{name:"Where I'm From"})).toBeVisible();await page.screenshot({path:testInfo.outputPath('poem-'+(await page.locator('canvas').getAttribute('data-scene'))+'.png')});await page.getByRole('button',{name:'Continue to family memories'}).click();await expect(page.getByRole('heading',{name:'A little piece of home'})).toBeVisible();const festival=await page.locator('canvas').getAttribute('data-scene')==='coastReward';await page.getByRole('button',{name:festival?'Continue the journey':'Continue by canoe'}).click();};
+ const reward=async()=>{await expect(page.getByRole('heading',{name:"Where I'm From"})).toBeVisible();await page.screenshot({path:testInfo.outputPath('poem-'+(await page.locator('canvas').getAttribute('data-scene'))+'.png')});await page.getByRole('button',{name:'Continue to family memories'}).click();await expect(page.getByRole('heading',{name:'A little piece of home'})).toBeVisible();const final=await page.locator('canvas').getAttribute('data-scene')==='grandmaReward';await page.getByRole('button',{name:final?'Open the final page':'Continue by canoe'}).click();};
  await walk(page,'x',165);await walk(page,'y',75);await page.keyboard.press('e');
  await button('SUN').click();await expect(page.getByText('Try again:',{exact:false}).or(page.getByText('Try again.',{exact:false}))).toBeVisible();
  for(const n of ['LEAF','SKY','SUN','SKY','SUN','LEAF','SKY','SUN','SKY','LEAF'])await button(n).click();
@@ -71,7 +71,12 @@ test('keyboard journey through five chapters and poem rewards',async({page},test
  for(let i=1;i<=2;i++)await page.getByRole('button',{name:'Litter '+i+': clear'}).click();await close();
  await walk(page,'x',1040);await page.keyboard.press('e');await expect(page.locator('canvas')).toHaveAttribute('data-scene','ocean');
  await walk(page,'x',175);await walk(page,'y',230);await walk(page,'x',400);await page.keyboard.press('e');await expect(page.locator('.dialogue')).toContainText('sea turtle swims onward');
- await walk(page,'x',510);await walk(page,'y',100);await walk(page,'x',910);await page.keyboard.press('e');await reward();await expect(page.getByText('YOUR TRAVEL JOURNAL · 5 / 6')).toBeVisible();await expect(page.locator('.finish')).toContainText('Five chapters complete.');
+ await walk(page,'x',510);await walk(page,'y',100);await walk(page,'x',910);await page.keyboard.press('e');await reward();await expect(page.getByText('YOUR TRAVEL JOURNAL · 5 / 6')).toBeVisible();await walk(page,'x',905);await page.keyboard.press('e');await expect(page.locator('canvas')).toHaveAttribute('data-scene','grandma');
+ await walk(page,'x',116);await walk(page,'y',96);await page.keyboard.press('e');await expect(page.locator('.dialogue')).toContainText('palm in the yard');
+ await walk(page,'y',208);await walk(page,'x',526);await walk(page,'y',121);await page.keyboard.press('e');await expect(page.locator('.dialogue')).toContainText('Pictures from many years');await page.screenshot({path:testInfo.outputPath('grandma-pictures.png')});
+ await walk(page,'y',210);await walk(page,'x',660);await walk(page,'y',255);await page.keyboard.press('e');await expect(page.locator('.assembled-pages>div')).toHaveCount(6);await reward();
+ await expect(page.getByText('YOUR TRAVEL JOURNAL · 6 / 6')).toBeVisible();await expect(page.getByRole('heading',{name:'Happy birthday, Clarita!'})).toBeVisible();await page.screenshot({path:testInfo.outputPath('birthday-finale.png')});
+ await button('Read the complete poem again').click();await expect(page.locator('.assembled-pages>div')).toHaveCount(6);await page.getByRole('button',{name:'Continue to family memories'}).click();await button('Return to journal').click();await expect(page.getByRole('heading',{name:'Happy birthday, Clarita!'})).toBeVisible();
 });
 test('mobile viewport and touch cancellation',async({browser},testInfo)=>{
  const context=await browser.newContext({baseURL:'http://127.0.0.1:4173',viewport:{width:390,height:844},isMobile:true,hasTouch:true});
