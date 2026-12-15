@@ -18,7 +18,8 @@ export function chapterSlide(p:Vec,delta:Vec,chapter:LandChapter,open:boolean){
 }
 export const chapterCamera=(p:Vec)=>({x:Math.round(clamp(p.x-240,0,320)),y:Math.round(clamp(p.y-135,0,150))});
 export function nearBed(p:Vec){return GARDEN_BEDS.some(b=>p.x>=b.x-12&&p.x<=b.x+b.w+12&&p.y>=b.y-12&&p.y<=b.y+b.h+12);}
-export function chapterNearby(p:Vec,chapter:LandChapter){if(chapter==='rain'&&nearBed(p))return 'beds';return Object.entries(chapter==='rain'?GARDEN:VILLAGE).find(([id,v])=>id!=='beds'&&distance(p,v)<32)?.[0];}
+export const nearFrog=(p:Vec)=>distance(p,GARDEN.frog)<=47;
+export function chapterNearby(p:Vec,chapter:LandChapter){if(chapter==='rain'&&nearBed(p))return 'beds';if(chapter==='rain'&&nearFrog(p))return 'frog';return Object.entries(chapter==='rain'?GARDEN:VILLAGE).find(([id,v])=>id!=='beds'&&distance(p,v)<32)?.[0];}
 // N=1,E=2,S=4,W=8. Source west of cell 3; two outlets east of cells 2 and 8.
 export const PIPE_INITIAL=[0,12,10,10,11,0,0,6,10];
 export const ROTATABLE=[1,4,7];

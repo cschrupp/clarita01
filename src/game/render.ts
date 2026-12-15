@@ -1,9 +1,9 @@
 import {WIDTH,HEIGHT,BIRD,PENCIL,GROVE,PIER,PEARLS,HOME,type State} from './engine';
 import {LAND,HOUSE,TREES,ROCKS,GATE,TEMPLE,BRIDGE,MONKEY,TREEHOUSE,camera,nearby,type Rect} from './world';
 import {hero,swimmer,canoe} from './sprite';
-import {GARDEN,GARDEN_BEDS,nearBed,VILLAGE,LAND_OBSTACLES,EXIT_GATE,chapterCamera,type LandChapter} from './chapters';
+import {GARDEN,GARDEN_BEDS,nearBed,nearFrog,VILLAGE,LAND_OBSTACLES,EXIT_GATE,chapterCamera,type LandChapter} from './chapters';
 import {RIVER,WATER,ISLANDS,WATER_ROCKS,REEF_GATE,DIVE,NEXT_DOCK,BLUE,AQUATIC_GROVE,SHELL,FISH,VALVES,RESONANCE,ECHO_STONE,aquaticCamera} from './aquatic';
-import {COAST,COAST_WALLS,PIRATE_GATE,BEACH_GATE,coastCamera,OCEAN,OCEAN_REEFS,OCEAN_ROUTE,oceanCamera} from './coast';
+import {COAST,ATTRACTIONS,coastNearby,COAST_WALLS,PIRATE_GATE,BEACH_GATE,coastCamera,OCEAN,OCEAN_REEFS,OCEAN_ROUTE,oceanCamera} from './coast';
 import {GRANDMA_OBJECTS,HOME_WALLS,homeCamera,homeNearby} from './grandma';
 type C=CanvasRenderingContext2D;
 const r=(c:C,x:number,y:number,w:number,h:number,color:string)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);};
@@ -100,7 +100,7 @@ function laterLand(c:C,s:State,kind:LandChapter){
  const q=GARDEN.water;oval(c,q.x,q.y-5,29,19,'#5c7669');oval(c,q.x,q.y-5,24,15,'#64b6bd');
  r(c,q.x+15,q.y-7,150,8,s.later.irrigated?'#70d9e7':'#776f60');r(c,440,150,8,120,s.later.irrigated?'#70d9e7':'#776f60');
  for(const b of GARDEN_BEDS){r(c,b.x-2,b.y-2,b.w+4,b.h+4,'#ad9670');r(c,b.x,b.y,b.w,b.h,s.later.planted?'#578e4e':'#827456');if(s.later.planted)for(let i=0;i<7;i++)flower(c,b.x+4+i*10,b.y+10,i);label(c,'PLANTING BED',b.x,b.y-5);if(nearBed(s.player)){c.strokeStyle='#ffe4a3';c.lineWidth=2;c.strokeRect(b.x-3,b.y-3,b.w+6,b.h+6);}}
- oval(c,GARDEN.frog.x,GARDEN.frog.y,35,21,'#419c99');oval(c,GARDEN.frog.x,GARDEN.frog.y-5,9,6,'#8fca58');r(c,GARDEN.frog.x-6,GARDEN.frog.y-12,4,4,'#cbe57c');r(c,GARDEN.frog.x+3,GARDEN.frog.y-12,4,4,'#cbe57c');
+ oval(c,GARDEN.frog.x,GARDEN.frog.y,35,21,'#419c99');oval(c,GARDEN.frog.x,GARDEN.frog.y-5,9,6,'#8fca58');r(c,GARDEN.frog.x-6,GARDEN.frog.y-12,4,4,'#cbe57c');r(c,GARDEN.frog.x+3,GARDEN.frog.y-12,4,4,'#cbe57c');if(nearFrog(s.player)){c.strokeStyle='#ffe4a3';c.lineWidth=2;c.beginPath();c.ellipse(GARDEN.frog.x,GARDEN.frog.y,40,26,0,0,Math.PI*2);c.stroke();label(c,'E · LISTEN',GARDEN.frog.x-30,GARDEN.frog.y+36);}
  for(const [key,q] of Object.entries(GARDEN))if(key!=='beds')label(c,({keeper:'GARDENER',water:'RAIN CISTERN',beds:'PLANTING BEDS',frog:'LITTLE FROG',exit:'RIVER DOCK'} as Record<string,string>)[key],q.x-28,q.y-30);
  for(const [i,col] of ['#f7d76b','#79b272','#81cbd2'].entries()){r(c,151+i*9,190,7,10,'#e3d4a5');r(c,152+i*9,191,5,5,col);}r(c,129,192,12,18,'#9f7650');r(c,130,183,10,10,'#e4b58d');
  for(let i=0;i<65;i++){const x=(i*97+s.time*28)%800,y=(i*43+s.time*95)%420;r(c,x,y,1,6,'#a2d1c2');}
@@ -134,7 +134,7 @@ function coastLand(c:C,s:State){
  for(let i=0;i<3;i++){const x=s.coast.beachReady?950+(s.time*14+i*12)%43:840+i*13,y=270+i*9;oval(c,x,y,5,4,'#73a577');oval(c,x+5,y,2,2,'#b4ce9a');}
  for(let i=0;i<20;i++){const y=i*23;r(c,977+(Math.sin(s.time+i)*5),y,8,3,'#d1e9ce');}
  for(const x of [25,230,365,535,695,890])palm(c,x,390,s.time);
- for(const [key,q] of Object.entries(COAST))label(c,({castle:'CASTELO DAS NACOES',wheel:'RODA-GIGANTE',bridge:'ILHA DOS PIRATAS',tamar:'CASA DO PROJETO TAMAR',lights:'BEACH LANTERNS',dive:'ATLANTIC DIVE'} as Record<string,string>)[key],q.x-30,q.y-31);
+ const active=coastNearby(s.player);for(const [key,o] of Object.entries(ATTRACTIONS)){label(c,o.name.toUpperCase(),o.label.x,o.label.y);if(active===key){const b=o.zone;c.strokeStyle='#fff0a0';c.lineWidth=2;c.setLineDash([5,4]);c.strokeRect(b.x,b.y,b.w,b.h);c.setLineDash([]);}}if(active){const x=Math.min(cam.x+350,Math.max(cam.x+10,s.player.x-55)),y=Math.max(cam.y+34,s.player.y-30);label(c,'E · '+ATTRACTIONS[active].action,x,y);}
  hero(c,s.player,s);c.restore();label(c,'BETO CARRERO · A DAY IN BRAZIL',12,17);
 }
 function oceanLand(c:C,s:State){

@@ -113,3 +113,11 @@ describe('S05 Grandma’s House and the complete journey',()=>{
  it('all home objects are accessible from the entrance through open doorways',()=>{const q=[GRANDMA_START],seen=new Set([GRANDMA_START.x+','+GRANDMA_START.y]);for(let i=0;i<q.length;i++)for(const [dx,dy] of [[8,0],[-8,0],[0,8],[0,-8]]){const p={x:q[i].x+dx,y:q[i].y+dy},k=p.x+','+p.y;if(!seen.has(k)&&!homeSolid(p)){seen.add(k);q.push(p);}}for(const [id,o] of Object.entries(GRANDMA_OBJECTS)){expect(homeNearby(o.point)).toBe(id);expect(q.some(p=>homeNearby(p)===id)).toBe(true);}expect(homeSolid({x:178,y:80})).toBe(true);});
  it('underwater exit accepts the position observed in the failed browser trace',()=>{const s={...water(),reefRestored:true,puzzles:{...freshPuzzles(),flowSolved:true,harmonySolved:true},pearls:[0,1,2],player:{x:937,y:182}};expect(interact(s).scene).toBe('waterReward');});
 });
+
+import {ATTRACTIONS} from '../src/game/coast';
+import {nearFrog} from '../src/game/chapters';
+describe('v0.8.1 wildlife and attraction interactions',()=>{
+ it('each attraction can be activated from its artwork as well as its former road point',()=>{for(const [id,p] of Object.entries(COAST))expect(coastNearby(p)).toBe(id);for(const [id,p] of Object.entries({castle:{x:130,y:96},wheel:{x:295,y:110},bridge:{x:466,y:190},tamar:{x:625,y:100},lights:{x:815,y:165},dive:{x:980,y:290}}))expect(coastNearby(p)).toBe(id);});
+ it('zones stay on the appropriate side of gates and never overlap',()=>{const all=Object.entries(ATTRACTIONS);for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const a=all[i][1].zone,b=all[j][1].zone;expect(a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y).toBe(false);}expect(coastNearby({x:500,y:210})).toBeUndefined();expect(coastNearby({x:930,y:210})).toBeUndefined();});
+ it('frog calls on every pond interaction, including its outer bank',()=>{let s=interact({...rain(),player:{x:GARDEN.frog.x+43,y:GARDEN.frog.y}});expect(s.later.frogSeen).toBe(true);expect(s.events).toEqual(['frog']);expect(interact(s).events).toEqual(['frog']);expect(nearFrog({x:GARDEN.frog.x+60,y:GARDEN.frog.y})).toBe(false);});
+});

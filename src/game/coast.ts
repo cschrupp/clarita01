@@ -20,7 +20,18 @@ export function coastSolid(p:Vec,s:CoastState){return p.x<12||p.x>1108||p.y<16||
 function inside(p:Vec,b:Rect,r:number){return p.x+r>b.x&&p.x-r<b.x+b.w&&p.y+r>b.y&&p.y-r<b.y+b.h;}
 export function coastSlide(p:Vec,d:Vec,s:CoastState){const a={x:p.x+d.x,y:p.y},q=coastSolid(a,s)?p:a,b={x:q.x,y:q.y+d.y};return coastSolid(b,s)?q:b;}
 export const coastCamera=(p:Vec)=>({x:Math.round(clamp(p.x-240,0,640)),y:Math.round(clamp(p.y-135,0,150))});
-export const coastNearby=(p:Vec)=>Object.entries(COAST).find(([,v])=>distance(v,p)<32)?.[0];
+export type Attraction=keyof typeof COAST;
+// Actual artwork footprints and their approach areas, plus the original walkway entrances.
+// Disjoint zones cannot select an attraction across the pirate or beach gates.
+export const ATTRACTIONS:Record<Attraction,{name:string;action:string;zone:Rect;label:Vec}>={
+ castle:{name:'Castelo das Nações',action:'Explore the castle',zone:{x:49,y:15,w:184,h:224},label:{x:77,y:180}},
+ wheel:{name:'Roda-Gigante',action:'Ride the Ferris wheel',zone:{x:235,y:36,w:130,h:203},label:{x:255,y:188}},
+ bridge:{name:'Ilha dos Piratas',action:'Inspect the crossing',zone:{x:391,y:151,w:84,h:118},label:{x:393,y:147}},
+ tamar:{name:'Casa do Projeto Tamar',action:'Visit the turtle exhibit',zone:{x:541,y:57,w:171,h:183},label:{x:553,y:180}},
+ lights:{name:'Beach lanterns',action:'Help the hatchlings',zone:{x:731,y:121,w:180,h:179},label:{x:765,y:126}},
+ dive:{name:'Atlantic shore',action:'Swim in the Atlantic',zone:{x:965,y:78,w:143,h:268},label:{x:982,y:78}}
+};
+export const coastNearby=(p:Vec):Attraction|undefined=>(Object.keys(ATTRACTIONS) as Attraction[]).filter(id=>{const b=ATTRACTIONS[id].zone;return p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h;}).sort((a,b)=>distance(COAST[a],p)-distance(COAST[b],p))[0];
 export const OCEAN={width:960,height:360,turtle:{x:400,y:230},cove:{x:910,y:100}};
 // Two reefs have different openings. The glowing current and turtle show the route.
 export const OCEAN_REEFS:Rect[]=[{x:245,y:0,w:60,h:182},{x:245,y:280,w:60,h:80},{x:615,y:0,w:55,h:54},{x:615,y:145,w:55,h:215},{x:775,y:210,w:80,h:150}];

@@ -9,7 +9,7 @@ import {GRANDMA_START,GRANDMA_OBJECTS,homeNearby,homeSlide,freshGrandma,observeH
 export type Scene='jungle'|'chapter'|'river'|'water'|'waterReward'|'rain'|'rainReward'|'festival'|'festivalReward'|'coast'|'ocean'|'coastReward'|'grandma'|'grandmaReward'|'complete';
 export type Note='sun'|'leaf'|'sky';
 export type Facing='up'|'down'|'left'|'right';
-export type GameEvent='song'|'pencil'|'restore'|'chapter'|'dive'|'pearl'|'finish'|'wrong'|'correct'|'canoe'|'shell'|'monkey'|'rain'|'festival';
+export type GameEvent='song'|'pencil'|'restore'|'chapter'|'dive'|'pearl'|'finish'|'wrong'|'correct'|'canoe'|'shell'|'monkey'|'frog'|'rain'|'festival';
 export type State={scene:Scene;player:Vec;velocity:Vec;time:number;notes:Note[];heard:boolean;gate:boolean;hasPencil:boolean;restored:boolean;hasBlue:boolean;reefRestored:boolean;shellFound:boolean;puzzles:PuzzleState;panel:Puzzle|NewPuzzle|CoastPanel|null;later:LaterState;coast:CoastState;grandma:GrandmaState;clues:ClueId[];rewardStep:RewardStep;birdRound:number;birdStart:number;monkeyClue:boolean;pearls:number[];journal:string[];message:string;facing:Facing;walking:boolean;events:GameEvent[]};
 export const SONG:Note[]=['leaf','sky','sun','sky'];
 export const DUET:Note[]=['sun','leaf','sky','sun','sky','leaf'];
@@ -61,7 +61,7 @@ export function interact(s:State):State{
  if(id==='keeper')return {...s,later:{...s.later,keeperMet:true},clues:remember(s.clues,'plants'),events:[],message:'The gardener smiles at Clarita. Rain has filled the old cistern, but the channels are broken. Two beds are thirsty. Can you guide the water to both? '+CLUES.plants.text};
  if(id==='water')return {...s,panel:'irrigation',events:[],message:'The cistern is full. Connect its channels to both beds without losing the water.'};
  if(id==='beds'){if(!s.later.irrigated)return {...s,events:[],message:'The seeds are waiting for water. Repair the channels first.'};return {...s,panel:'planting',events:[],message:'The soil is damp again. Choose a home for each plant where it will thrive.'};}
- if(id==='frog')return {...s,later:{...s.later,frogSeen:true},events:[],message:'A little frog shelters beside the pond. Its quiet company reminds Clarita of the garden after rain.'};
+ if(id==='frog')return {...s,later:{...s.later,frogSeen:true},events:['frog'],message:'The little frog calls from the pond, and other frogs answer. The garden sounds alive after the rain.'};
  if(id==='exit'){if(!s.later.planted)return {...s,events:[],message:'Help the garden bloom before following the river.'};return {...s,scene:'rainReward',rewardStep:'poem',walking:false,events:['chapter'],message:'Rain, green leaves and the scent of wet earth. Another page of your story returns.'};}
  return {...s,events:[],message:'Follow the garden path. Listen to the gardener and look for the old cistern.'};
  }

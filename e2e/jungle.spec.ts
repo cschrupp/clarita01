@@ -48,7 +48,7 @@ test('keyboard journey through all six chapters and poem rewards',async({page},t
  await page.getByRole('button',{name:'Read jungle memory'}).click();await expect(page.getByRole('heading',{name:"Where I'm From"})).toBeVisible();await page.getByRole('button',{name:'Continue to family memories'}).click();await button('Return to journal').click();
  await walk(page,'x',905);await page.keyboard.press('e');await expect(page.locator('canvas')).toHaveAttribute('data-scene','rain');
  await walk(page,'x',135);await page.keyboard.press('e');await expect(page.getByText('The gardener smiles',{exact:false})).toBeVisible();
- await walk(page,'x',290);await page.keyboard.press('e');await expect(page.getByRole('heading',{name:'The thirsty garden'})).toBeVisible();await page.screenshot({path:testInfo.outputPath('irrigation.png')});
+ await walk(page,'x',300);await walk(page,'y',340);await expect(page.getByRole('button',{name:'Listen to the frog · E'})).toBeVisible();await page.keyboard.press('e');await expect(page.locator('.dialogue')).toContainText('little frog calls');await page.keyboard.press('e');await walk(page,'y',210);await walk(page,'x',290);await page.keyboard.press('e');await expect(page.getByRole('heading',{name:'The thirsty garden'})).toBeVisible();await page.screenshot({path:testInfo.outputPath('irrigation.png')});
  for(let i=1;i<=3;i++)for(let j=0;j<3;j++)await button('Turn joint '+i).click();await close();
  await walk(page,'x',477);await walk(page,'y',157);await page.keyboard.press('e');await expect(page.getByRole('heading',{name:'Every seed has a home'})).toBeVisible();
  for(const [i,n] of ['Sunflower','Fern','Water lily'].entries())await page.locator('.later-choice').nth(i).getByRole('button',{name:n,exact:true}).click();await close();
@@ -61,11 +61,11 @@ test('keyboard journey through all six chapters and poem rewards',async({page},t
  for(const [i,n] of ['Elder','Child','Cook','Traveler'].entries())await page.locator('.later-choice').nth(i).getByRole('button',{name:n,exact:true}).click();await close();
  await page.screenshot({path:testInfo.outputPath('festival-ready.png')});
  await walk(page,'x',740);await page.keyboard.press('e');await reward();await expect(page.getByText('YOUR TRAVEL JOURNAL · 4 / 6')).toBeVisible();await walk(page,'x',905);await page.keyboard.press('e');await expect(page.locator('canvas')).toHaveAttribute('data-scene','coast');
- await walk(page,'x',135);await page.keyboard.press('e');await expect(page.locator('.dialogue')).toContainText('Castelo das Nações');
- await walk(page,'x',295);await page.keyboard.press('e');await expect(page.getByRole('heading',{name:'Roda-Gigante'})).toBeVisible();await page.screenshot({path:testInfo.outputPath('wheel.png')});await button('Return to the park').click();
- await walk(page,'x',435);await page.keyboard.press('e');await expect(page.getByRole('heading',{name:'The pirate crossing'})).toBeVisible();
+ await walk(page,'x',135);await walk(page,'y',100);await expect(page.getByRole('button',{name:'Explore the castle · E'})).toBeVisible();await page.keyboard.press('e');await expect(page.locator('.dialogue')).toContainText('Castelo das Nações');
+ await walk(page,'x',295);await expect(page.getByRole('button',{name:'Ride the Ferris wheel · E'})).toBeVisible();await page.keyboard.press('e');await expect(page.getByRole('heading',{name:'Roda-Gigante'})).toBeVisible();await page.screenshot({path:testInfo.outputPath('wheel.png')});await button('Return to the park').click();
+ await walk(page,'y',210);await walk(page,'x',435);await page.keyboard.press('e');await expect(page.getByRole('heading',{name:'The pirate crossing'})).toBeVisible();
  for(const [i,n] of [3,1,2].entries())await button('Gap '+(i+1)+' plank '+n).click();await close();
- await walk(page,'x',625);await page.keyboard.press('e');await expect(page.locator('.dialogue')).toContainText('Projeto Tamar');
+ await walk(page,'x',625);await walk(page,'y',110);await expect(page.getByRole('button',{name:'Visit the turtle exhibit · E'})).toBeVisible();await page.keyboard.press('e');await expect(page.locator('.dialogue')).toContainText('Projeto Tamar');await walk(page,'y',210);
  await walk(page,'x',825);await page.keyboard.press('e');await expect(page.getByRole('heading',{name:'A safe path to the sea'})).toBeVisible();await page.screenshot({path:testInfo.outputPath('beach.png')});
  for(let i=1;i<=3;i++)await page.getByRole('button',{name:'Lantern '+i+': beach lit'}).click();
  for(let i=1;i<=2;i++)await page.getByRole('button',{name:'Litter '+i+': clear'}).click();await close();
