@@ -8,6 +8,7 @@ const hz=(n:number)=>440*2**((n-69)/12);
 export class AudioDirector{
  private ctx:AudioContext|null=null;
  private master:GainNode|null=null;
+ private musicLevel:GainNode|null=null;private atmosphere:GainNode|null=null;private atmosphereSource:AudioBufferSourceNode|null=null;private atmosphereFilter:BiquadFilterNode|null=null;private mixMusic=1;private mixEffects=1;private mixAmbience=0;private scene:Scene|'title'='title';
  private music:GainNode|null=null;
  private effects:GainNode|null=null;
  private player:HTMLAudioElement|null=null;
@@ -30,8 +31,9 @@ export class AudioDirector{
   if(this.ctx)return;
   const ctx=new AudioContext();this.ctx=ctx;
   this.master=ctx.createGain();this.music=ctx.createGain();this.effects=ctx.createGain();
-  this.music.connect(this.master);this.effects.connect(this.master);this.master.connect(ctx.destination);
-  this.music.gain.value=.8;this.effects.gain.value=1;
+  this.musicLevel=ctx.createGain();this.atmosphere=ctx.createGain();this.music.connect(this.musicLevel);this.musicLevel.connect(this.master);this.effects.connect(this.master);this.atmosphere.connect(this.master);this.master.connect(ctx.destination);
+  this.musicLevel.gain.value=this.mixMusic;this.atmosphere.gain.value=0;this.setupAtmosphere(ctx);
+  this.music.gain.value=.8;this.effects.gain.value=this.mixEffects;
   this.player=new Audio();this.player.loop=true;this.player.preload='none';
   this.source=ctx.createMediaElementSource(this.player);this.source.connect(this.music);
   this.monkeyLoad=this.loadMonkey(ctx);this.frogLoad=this.loadFrog(ctx);
@@ -42,6 +44,10 @@ export class AudioDirector{
   try{this.init();this.gain();if(this.visible){await this.ctx!.resume();await this.sync();}}
   catch{this.enabled=false;this.onStatus('Audio could not start. Try Enable sound again.');}
  }
+ private setupAtmosphere(ctx:AudioContext){const b=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate),data=b.getChannelData(0);let n=0,seed=5231;for(let i=0;i<data.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;n=.94*n+.06*(seed/4294967296*2-1);data[i]=n*.85;}const source=ctx.createBufferSource();source.buffer=b;source.loop=true;const filter=ctx.createBiquadFilter();filter.type='lowpass';source.connect(filter);filter.connect(this.atmosphere!);source.start();this.atmosphereSource=source;this.atmosphereFilter=filter;this.updateAtmosphere();}
+ setScene(scene:Scene|'title'){this.scene=scene;this.updateAtmosphere();}
+ setMix(music:number,effects:number,ambience:number){this.mixMusic=Math.max(0,Math.min(1,music));this.mixEffects=Math.max(0,Math.min(1,effects));this.mixAmbience=Math.max(0,Math.min(1,ambience));if(this.ctx){const t=this.ctx.currentTime;this.musicLevel?.gain.setTargetAtTime(this.mixMusic,t,.04);this.effects?.gain.setTargetAtTime(this.mixEffects,t,.04);this.updateAtmosphere();}}
+ private updateAtmosphere(){if(!this.ctx||!this.atmosphere||!this.atmosphereFilter)return;const scene=this.scene,t=this.ctx.currentTime,wet=scene==='rain',surf=scene==='coast',river=scene==='river',under=scene==='water'||scene==='ocean',forest=scene==='jungle';const amp=wet?.30:surf?.24:river?.16:under?.12:forest?.09:0;this.atmosphereFilter.frequency.setTargetAtTime(wet?4200:surf?900:river?1500:under?180:1300,t,.4);this.atmosphere.gain.setTargetAtTime(amp*this.mixAmbience,t,.4);}
  setVolume(n:number){this.volume=Math.max(0,Math.min(1,n));this.gain();}
  private gain(){if(this.ctx&&this.master)this.master.gain.setTargetAtTime(this.enabled?this.volume*.65:0,this.ctx.currentTime,.02);}
  setTrack(t:Track){if(this.track===t)return;this.track=t;void this.sync();}
@@ -110,7 +116,7 @@ export class AudioDirector{
  event(e:GameEvent,round=0){if(e==='song')this.bird(round,round===1&&this.answerEnd>0);else if(e==='monkey')void this.monkey();else if(e==='frog')void this.frog();else if(e==='restore'||e==='chapter'||e==='finish')this.play([67,72,76,79],.15);else if(e==='pencil'||e==='pearl'||e==='shell')this.play([72,76],.13);else if(e==='wrong'){/* keep the chosen answer note audible; the dialogue supplies retry feedback */}}
  close(){
   this.revision++;this.enabled=false;this.player?.pause();if(this.player){this.player.removeAttribute('src');this.player.load();}
-  this.stopEffects();this.source?.disconnect();if(this.ctx)void this.ctx.close().catch(()=>{});
+  this.stopEffects();try{this.atmosphereSource?.stop();}catch{}this.atmosphereSource?.disconnect();this.atmosphereSource=null;this.atmosphereFilter=null;this.atmosphere=null;this.musicLevel=null;this.source?.disconnect();if(this.ctx)void this.ctx.close().catch(()=>{});
   for(const url of Object.values(this.local))if(url)URL.revokeObjectURL(url);
   this.monkeyBuffer=null;this.monkeyLoad=null;this.frogBuffer=null;this.frogLoad=null;if(this.frogLocal)URL.revokeObjectURL(this.frogLocal);this.frogLocal=null;this.local={};this.loaded=null;this.player=null;this.source=null;this.ctx=null;this.master=null;this.music=null;this.effects=null;
  }
