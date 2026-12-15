@@ -33,6 +33,7 @@ test('keyboard journey through all six chapters and poem rewards',async({page},t
  for(const n of ['Medium vine','Long vine','Short vine'])await button(n).click();await close();
  await walk(page,'x',705);await walk(page,'y',320);await walk(page,'x',880);await page.keyboard.press('e');
  await reward();await expect(page.locator('canvas')).toHaveAttribute('data-scene','river');
+ await page.reload();await page.getByRole('button',{name:'Continue journey'}).click();await expect(page.locator('canvas')).toHaveAttribute('data-scene','river');
  await walk(page,'x',440);await page.keyboard.press('e');await expect(page.locator('canvas')).toHaveAttribute('data-scene','water');
  await walk(page,'x',105);await walk(page,'y',85);await page.keyboard.press('e');await expect(page.getByText('Pearls 1/3',{exact:true})).toBeVisible();
  // Swim below the ceiling rock before crossing toward the blue pencil.
@@ -77,6 +78,7 @@ test('keyboard journey through all six chapters and poem rewards',async({page},t
  await walk(page,'y',210);await walk(page,'x',660);await walk(page,'y',255);await page.keyboard.press('e');await expect(page.locator('.assembled-pages>div')).toHaveCount(6);await reward();
  await expect(page.getByText('YOUR TRAVEL JOURNAL · 6 / 6')).toBeVisible();await expect(page.getByRole('heading',{name:'Happy birthday, Clarita!'})).toBeVisible();await page.screenshot({path:testInfo.outputPath('birthday-finale.png')});
  await button('Read the complete poem again').click();await expect(page.locator('.assembled-pages>div')).toHaveCount(6);await page.getByRole('button',{name:'Continue to family memories'}).click();await button('Return to journal').click();await expect(page.getByRole('heading',{name:'Happy birthday, Clarita!'})).toBeVisible();
+ await page.getByRole('button',{name:'Return to title'}).click();await page.getByText('Revisit completed chapters').click();await page.getByRole('button',{name:'The Singing Jungle',exact:true}).click();await expect(page.locator('canvas')).toHaveAttribute('data-scene','jungle');await expect(page.getByText('Chapter replay · main progress protected')).toBeVisible();await page.getByRole('button',{name:'Exit chapter replay'}).click();await page.getByRole('button',{name:'Continue journey'}).click();await expect(page.getByRole('heading',{name:'Happy birthday, Clarita!'})).toBeVisible();
 });
 test('mobile viewport and touch cancellation',async({browser},testInfo)=>{
  const context=await browser.newContext({baseURL:'http://127.0.0.1:4173',viewport:{width:390,height:844},isMobile:true,hasTouch:true});
@@ -101,4 +103,12 @@ test('local soundtrack selection starts playback and can mute',async({page})=>{
  await page.getByRole('button',{name:'Enable sound'}).click();
  await expect(page.getByRole('status')).toHaveText('Playing: Flute of the Andean Wind');
  await page.getByRole('button',{name:'Sound on'}).click();await expect(page.getByRole('status')).toHaveText('Sound off');
+});
+
+test('progress survives reload; pause, settings and corrupted backup recover safely',async({page})=>{
+ await page.goto('/');await page.getByRole('button',{name:'Begin the journey'}).click();await walk(page,'x',80);
+ await page.getByRole('button',{name:'Pause',exact:true}).click();await expect(page.getByRole('heading',{name:'Journey paused'})).toBeVisible();await page.getByRole('button',{name:'Save and return to title'}).click();
+ await page.reload();await page.getByRole('button',{name:'Continue journey'}).click();expect(Number(await page.locator('canvas').getAttribute('data-x'))).toBeGreaterThan(65);
+ await page.getByRole('button',{name:'Return to title'}).click();await page.getByText('Display & sound settings').click();await page.getByLabel('Reduce decorative motion').check();await page.reload();await page.getByText('Display & sound settings').click();await expect(page.getByLabel('Reduce decorative motion')).toBeChecked();
+ await page.getByLabel('Import journey backup').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from('{"version":999}')});await expect(page.getByText('Invalid or unsupported save')).toBeVisible();await expect(page.getByRole('button',{name:'Continue journey'})).toBeVisible();
 });

@@ -21,6 +21,7 @@ export default function App(){
  const [started,setStarted]=useState(false);
  const [saved,setSaved]=useState<JourneySave|null>(readJourney),[settings,setSettings]=useState<Settings>(readSettings);
  const [saveStatus,setSaveStatus]=useState(''),[paused,setPaused]=useState(false),[chapterReplay,setChapterReplay]=useState<Chapter|null>(null);
+ const settingsRef=useRef(settings);settingsRef.current=settings;
  const savedRef=useRef<JourneySave|null>(saved),practiceRef=useRef<Chapter|null>(null),pausedRef=useRef(false),startedRef=useRef(false),shellRef=useRef<HTMLElement>(null);
  const [frogFile,setFrogFile]=useState('');
  const [listening,setListening]=useState(false);
@@ -63,7 +64,7 @@ export default function App(){
    if(document.hidden||replayRef.current||pausedRef.current){clear();id=requestAnimationFrame(frame);return;}
    const dt=last?Math.min((now-last)/1000,.1):0;last=now;acc+=dt;uiClock+=dt;
    const v=input.current.vector();while(acc>=STEP){const next=move(world.current,v,STEP);next.events.forEach(e=>audio.current.event(e));world.current=next;acc-=STEP;}
-   render(context!,world.current);saveClock+=dt;if(saveClock>=1.5){persist();saveClock=0;}if(uiClock>=.12){publish();uiClock=0;}id=requestAnimationFrame(frame);
+   render(context!,world.current,settingsRef.current.reducedMotion);saveClock+=dt;if(saveClock>=1.5){persist();saveClock=0;}if(uiClock>=.12){publish();uiClock=0;}id=requestAnimationFrame(frame);
   }
   function down(e:KeyboardEvent){if(e.key==='Escape'&&!e.repeat){pauseGame(!pausedRef.current);return;}if(pausedRef.current)return;const k=normalizeKey(e.key);if(e.target instanceof HTMLInputElement||world.current.panel||replayRef.current||world.current.scene==='chapter'||world.current.scene==='waterReward'||world.current.scene==='rainReward'||world.current.scene==='festivalReward'||world.current.scene==='coastReward'||world.current.scene==='grandmaReward')return;if(input.current.press('key:'+e.code,k)){e.preventDefault();return;}if(e.repeat)return;if(k==='e'||(k==='Enter'&&!(e.target instanceof HTMLButtonElement))){e.preventDefault();action();}else if(k==='c'){e.preventDefault();color();}}
   function up(e:KeyboardEvent){input.current.release('key:'+e.code);}
@@ -91,5 +92,5 @@ export default function App(){
  {view.panel?(view.panel==='pirateBridge'||view.panel==='beachLights'||view.panel==='wheel'?<CoastPanel key={view.panel} kind={view.panel} p={view.coast} clues={view.clues} onAction={(n,v)=>apply(coastPuzzleAction(world.current,n,v))} onClose={()=>apply(closePuzzle(world.current))}/>:view.panel==='irrigation'||view.panel==='planting'||view.panel==='kitchen'||view.panel==='table'?<LaterPuzzlePanel key={view.panel} kind={view.panel} p={view.later} clues={view.clues} onAction={(n,v)=>apply(newPuzzleAction(world.current,n,v))} onClose={()=>apply(closePuzzle(world.current))}/>:<PuzzlePanel key={view.panel} kind={view.panel} p={view.puzzles} clues={view.clues} onAction={n=>apply(puzzleAction(world.current,n))} onClose={()=>apply(closePuzzle(world.current))}/>):replay?<RewardPanel chapter={replay.chapter} step={replay.step} replay onContinue={()=>replay.step==='poem'?setReplay({...replay,step:'memories'}):setReplay(null)}/>:reward?<RewardPanel chapter={rewardChapter} step={view.rewardStep} onContinue={()=>apply(advanceReward(world.current))}/>:finished?<div className="finish birthday-finale"><small>THE RIVER THAT LEADS HOME</small><h3>Happy birthday, Clarita!</h3><p>Every place you've been, every person you've loved, and every memory you've made is a little piece of who you are.</p><p>You wrote a poem about where you're from.<br/>We made you an adventure through it.</p><p className="birthday-love">With all our love, your family.</p><button className="gold" onClick={()=>setReplay({chapter:'grandma',step:'poem'})}>Read the complete poem again</button><button onClick={reset}>Explore again</button></div>:null}
  <p className="hint">Arrow keys / WASD · E interact · C color · touch controls available</p>
  </div><button className="reset" onClick={title}>{chapterReplay?'Exit chapter replay':'Return to title'}</button></>}
- <div className="save-notice" aria-live="polite">{!started&&saveStatus}</div><footer>ORIGINAL ADVENTURE · v0.9 POLISH & PERSISTENCE CANDIDATE</footer></main>;
+ <div className="save-notice" aria-live="polite">{!started&&saveStatus}</div><details className="game-credits"><summary>Credits</summary><p>An original adventure inspired by Clarita’s poem, made with love by her family.</p><p>Music: Flute of the Andean Wind · Otomusu. Wildlife: family-supplied squirrel monkey and frog recordings in the private edition. Original game artwork, puzzles and story.</p></details><footer>ORIGINAL ADVENTURE · v0.9 POLISH & PERSISTENCE CANDIDATE</footer></main>;
 }
