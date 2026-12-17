@@ -7,3 +7,11 @@ coverage/
 public/family/
 public/private/
 private/
+
+test-results/
+playwright-report/
+
+# Music recordings require individual license review; never commit raw audio by default.
+public/audio/*
+# Only the selected game soundtrack may be added after rights confirmation.
+!public/audio/andean-wind.mp3

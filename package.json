@@ -1,13 +1,14 @@
 {
   "name": "clarita01",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "react": "19.1.0",
@@ -19,6 +20,7 @@
     "@vitejs/plugin-react": "4.4.1",
     "typescript": "5.8.3",
     "vite": "6.3.5",
-    "vitest": "3.2.4"
+    "vitest": "3.2.4",
+    "@playwright/test": "1.51.1"
   }
 }

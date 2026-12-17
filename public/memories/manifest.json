@@ -1,0 +1,205 @@
+{
+  "jungle": [
+    {
+      "id": "P04",
+      "type": "photo",
+      "src": "memories/jungle/p04.jpg",
+      "caption": "Little discoveries"
+    },
+    {
+      "id": "P17",
+      "type": "photo",
+      "src": "memories/jungle/p17.jpg",
+      "caption": "Out in nature"
+    },
+    {
+      "id": "V07",
+      "type": "video",
+      "src": "memories/jungle/v07.mp4",
+      "poster": "memories/jungle/v07.jpg",
+      "caption": "Through the forest"
+    }
+  ],
+  "water": [
+    {
+      "id": "P19",
+      "type": "photo",
+      "src": "memories/water/p19.jpg",
+      "caption": "Together in the hammock"
+    },
+    {
+      "id": "V08",
+      "type": "video",
+      "src": "memories/water/v08.mp4",
+      "poster": "memories/water/v08.jpg",
+      "caption": "On the riverbank"
+    },
+    {
+      "id": "V09",
+      "type": "video",
+      "src": "memories/water/v09.mp4",
+      "poster": "memories/water/v09.jpg",
+      "caption": "A day in the river"
+    }
+  ],
+  "rain": [
+    {
+      "id": "V10",
+      "type": "video",
+      "src": "memories/rain/v10.mp4",
+      "poster": "memories/rain/v10.jpg",
+      "caption": "Exploring the greenery"
+    },
+    {
+      "id": "P05",
+      "type": "photo",
+      "src": "memories/rain/p05.jpg",
+      "caption": "A colorful creation"
+    },
+    {
+      "id": "P15",
+      "type": "photo",
+      "src": "memories/rain/p15.jpg",
+      "caption": "Growing and learning"
+    },
+    {
+      "id": "P11",
+      "type": "photo",
+      "src": "memories/rain/p11.jpg",
+      "caption": "Still smiling"
+    },
+    {
+      "id": "P06",
+      "type": "photo",
+      "src": "memories/rain/p06.jpg",
+      "caption": "A playful moment"
+    }
+  ],
+  "festival": [
+    {
+      "id": "V01",
+      "type": "video",
+      "src": "memories/festival/v01.mp4",
+      "poster": "memories/festival/v01.jpg",
+      "caption": "Colors of Bolivia"
+    },
+    {
+      "id": "P08",
+      "type": "photo",
+      "src": "memories/festival/p08.jpg",
+      "caption": "Christmas smiles"
+    },
+    {
+      "id": "P16",
+      "type": "photo",
+      "src": "memories/festival/p16.jpg",
+      "caption": "A Christmas costume"
+    },
+    {
+      "id": "V06",
+      "type": "video",
+      "src": "memories/festival/v06.mp4",
+      "poster": "memories/festival/v06.jpg",
+      "caption": "Christmas together"
+    },
+    {
+      "id": "P03",
+      "type": "photo",
+      "src": "memories/festival/p03.jpg",
+      "caption": "At the Christmas table"
+    },
+    {
+      "id": "P10",
+      "type": "photo",
+      "src": "memories/festival/p10.jpg",
+      "caption": "A little refreshment"
+    },
+    {
+      "id": "V11",
+      "type": "video",
+      "src": "memories/festival/v11.mp4",
+      "poster": "memories/festival/v11.jpg",
+      "caption": "Sharing a meal"
+    }
+  ],
+  "coast": [
+    {
+      "id": "P12",
+      "type": "photo",
+      "src": "memories/coast/p12.jpg",
+      "caption": "Ready for an adventure"
+    },
+    {
+      "id": "P07",
+      "type": "photo",
+      "src": "memories/coast/p07.jpg",
+      "caption": "On the road"
+    },
+    {
+      "id": "P13",
+      "type": "photo",
+      "src": "memories/coast/p13.jpg",
+      "caption": "Colorful face paint"
+    },
+    {
+      "id": "P18",
+      "type": "photo",
+      "src": "memories/coast/p18.jpg",
+      "caption": "A rainbow surprise"
+    },
+    {
+      "id": "V05",
+      "type": "video",
+      "src": "memories/coast/v05.mp4",
+      "poster": "memories/coast/v05.jpg",
+      "caption": "Out and about"
+    }
+  ],
+  "grandma": [
+    {
+      "id": "P14",
+      "type": "photo",
+      "src": "memories/grandma/p14.jpg",
+      "caption": "A little memory"
+    },
+    {
+      "id": "P09",
+      "type": "photo",
+      "src": "memories/grandma/p09.jpg",
+      "caption": "That smile"
+    },
+    {
+      "id": "V02",
+      "type": "video",
+      "src": "memories/grandma/v02.mp4",
+      "poster": "memories/grandma/v02.jpg",
+      "caption": "A childhood moment"
+    },
+    {
+      "id": "V03",
+      "type": "video",
+      "src": "memories/grandma/v03.mp4",
+      "poster": "memories/grandma/v03.jpg",
+      "caption": "A quiet moment with a book"
+    },
+    {
+      "id": "P01",
+      "type": "photo",
+      "src": "memories/grandma/p01.jpg",
+      "caption": "Holding a little one"
+    },
+    {
+      "id": "P02",
+      "type": "photo",
+      "src": "memories/grandma/p02.jpg",
+      "caption": "A family embrace"
+    },
+    {
+      "id": "V04",
+      "type": "video",
+      "src": "memories/grandma/v04.mp4",
+      "poster": "memories/grandma/v04.jpg",
+      "caption": "Growing up together"
+    }
+  ]
+}
