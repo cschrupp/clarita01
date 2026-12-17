@@ -20,11 +20,14 @@ test('keyboard journey through all six chapters and poem rewards',async({page},t
  const manifestResponse=await page.request.get('/memories/manifest.json');
  const manifest=manifestResponse.ok()&&manifestResponse.headers()['content-type']?.includes('json')?await manifestResponse.json():null;
  const chapterFor:Record<string,string>={chapter:'jungle',waterReward:'water',rainReward:'rain',festivalReward:'festival',coastReward:'coast',grandmaReward:'grandma'};
+ const expectPoem=async(chapter:string)=>{
+   await expect(page.getByRole('heading',{name:poem?.title||"Where I'm From",exact:true})).toBeVisible();
+   if(poem)await expect(page.locator('.poem-verse')).toHaveText(chapter==='grandma'?poem.full:poem.excerpts[chapter]);
+ };
  const reward=async()=>{
    const scene=(await page.locator('canvas').getAttribute('data-scene'))!;
    const chapter=chapterFor[scene];
-   await expect(page.getByRole('heading',{name:poem?.title||"Where I'm From",exact:true})).toBeVisible();
-   if(poem)await expect(page.locator('.poem-verse')).toHaveText(chapter==='grandma'?poem.full:poem.excerpts[chapter]);
+   await expectPoem(chapter);
    await page.screenshot({path:testInfo.outputPath('poem-'+scene+'.png')});
    await page.getByRole('button',{name:'Continue to family memories'}).click();
    await expect(page.getByRole('heading',{name:'A little piece of home'})).toBeVisible();
@@ -82,7 +85,7 @@ test('keyboard journey through all six chapters and poem rewards',async({page},t
  await expect(page.getByText('Pearls 3/3',{exact:true})).toBeVisible();
  await walk(page,'x',910);await walk(page,'y',155);await page.keyboard.press('e');await reward();
  await expect(page.getByText('YOUR TRAVEL JOURNAL · 2 / 6')).toBeVisible();
- await page.getByRole('button',{name:'Read jungle memory'}).click();await expect(page.getByRole('heading',{name:"Where I'm From"})).toBeVisible();await page.getByRole('button',{name:'Continue to family memories'}).click();await button('Return to journal').click();
+ await page.getByRole('button',{name:'Read jungle memory'}).click();await expectPoem('jungle');await page.getByRole('button',{name:'Continue to family memories'}).click();if(manifest){await expect(page.locator('.memory-count')).toHaveText('Memory 1 of '+manifest.jungle.length);await expect(page.locator('.memory-caption')).toHaveText(manifest.jungle[0].caption);}await button('Return to journal').click();
  await walk(page,'x',905);await page.keyboard.press('e');await expect(page.locator('canvas')).toHaveAttribute('data-scene','rain');
  await walk(page,'x',135);await page.keyboard.press('e');await expect(page.getByText('The gardener smiles',{exact:false})).toBeVisible();
  await walk(page,'x',300);await walk(page,'y',340);await expect(page.getByRole('button',{name:'Listen to the frog · E'})).toBeVisible();await page.keyboard.press('e');await expect(page.locator('.dialogue')).toContainText('little frog calls');await page.keyboard.press('e');await walk(page,'y',210);await walk(page,'x',290);await page.keyboard.press('e');await expect(page.getByRole('heading',{name:'The thirsty garden'})).toBeVisible();await page.screenshot({path:testInfo.outputPath('irrigation.png')});
@@ -114,7 +117,7 @@ test('keyboard journey through all six chapters and poem rewards',async({page},t
  await walk(page,'y',210);await walk(page,'x',660);await walk(page,'y',255);await page.keyboard.press('e');await expect(page.locator('.assembled-pages>div')).toHaveCount(6);await reward();
  await expect(page.getByText('YOUR TRAVEL JOURNAL · 6 / 6')).toBeVisible();await expect(page.getByRole('heading',{name:'Happy birthday, Clarita!'})).toBeVisible();await page.screenshot({path:testInfo.outputPath('birthday-finale.png')});
  if(manifest){await button('Open the complete family album').click();await expect(page.locator('.memory-count')).toHaveText('Memory 1 of 30');await page.locator('.memory-index').getByRole('button',{name:'Memory 30:',exact:false}).click();await expect(page.locator('.memory-gallery video')).toHaveAttribute('src','memories/grandma/v04.mp4');await button('Close family album').click();}
- await button('Read the complete poem again').click();await expect(page.locator('.assembled-pages>div')).toHaveCount(6);await page.getByRole('button',{name:'Continue to family memories'}).click();await button('Return to journal').click();await expect(page.getByRole('heading',{name:'Happy birthday, Clarita!'})).toBeVisible();
+ await button('Read the complete poem again').click();await expectPoem('grandma');await expect(page.locator('.assembled-pages>div')).toHaveCount(6);await page.getByRole('button',{name:'Continue to family memories'}).click();await button('Return to journal').click();await expect(page.getByRole('heading',{name:'Happy birthday, Clarita!'})).toBeVisible();
  await page.getByRole('button',{name:'Return to title'}).click();await page.getByText('Revisit completed chapters').click();await page.getByRole('button',{name:'The Singing Jungle',exact:true}).click();await expect(page.locator('canvas')).toHaveAttribute('data-scene','jungle');await expect(page.getByText('Chapter replay · main progress protected')).toBeVisible();await page.getByRole('button',{name:'Exit chapter replay'}).click();await page.getByRole('button',{name:'Continue journey'}).click();await expect(page.getByRole('heading',{name:'Happy birthday, Clarita!'})).toBeVisible();
 });
 test('mobile viewport and touch cancellation',async({browser},testInfo)=>{
