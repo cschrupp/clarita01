@@ -40,7 +40,8 @@ test('keyboard journey through all six chapters and poem rewards',async({page},t
          await expect.poll(()=>img.evaluate((e:HTMLImageElement)=>e.naturalWidth),{timeout:15000}).toBeGreaterThan(0);
        }else{
          const video=gallery.locator('video');await expect(video).toHaveAttribute('src',item.src);
-         await video.evaluate(async(e:HTMLVideoElement)=>{e.muted=true;await e.play();});
+         expect(await video.evaluate((e:HTMLVideoElement)=>e.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"')), 'Chrome must support H.264/AAC').not.toBe('');
+         await video.evaluate(async(e:HTMLVideoElement)=>{e.muted=true;try{await e.play();}catch(error){throw Error(e.currentSrc+' media error '+e.error?.code+': '+String(error));}});
          await expect.poll(()=>video.evaluate((e:HTMLVideoElement)=>e.currentTime),{timeout:20000}).toBeGreaterThan(.15);
          expect(await video.evaluate((e:HTMLVideoElement)=>e.videoWidth)).toBeGreaterThan(0);
          await video.evaluate((e:HTMLVideoElement)=>e.pause());

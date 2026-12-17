@@ -27,8 +27,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm test
       - run: npm run build
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Install Google Chrome
+        run: npx playwright install --with-deps chrome
       - name: Qualify complete family edition
         run: npm run test:e2e
       - uses: actions/configure-pages@v5
