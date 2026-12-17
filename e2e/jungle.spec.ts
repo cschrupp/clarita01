@@ -11,11 +11,46 @@ async function walk(page:Page,axis:'x'|'y',target:number){
  finally{await page.keyboard.up(key);}await page.waitForTimeout(220);
 }
 test('keyboard journey through all six chapters and poem rewards',async({page},testInfo)=>{
- test.setTimeout(330000);
+ test.setTimeout(480000);
  await page.goto('/');await page.getByRole('button',{name:'Begin the journey'}).click();
  const button=(name:string)=>page.getByRole('button',{name,exact:true});
  const close=async()=>{await button('Continue exploring').click();};
- const reward=async()=>{await expect(page.getByRole('heading',{name:"Where I'm From"})).toBeVisible();await page.screenshot({path:testInfo.outputPath('poem-'+(await page.locator('canvas').getAttribute('data-scene'))+'.png')});await page.getByRole('button',{name:'Continue to family memories'}).click();await expect(page.getByRole('heading',{name:'A little piece of home'})).toBeVisible();const final=await page.locator('canvas').getAttribute('data-scene')==='grandmaReward';await page.getByRole('button',{name:final?'Open the final page':'Continue by canoe'}).click();};
+ const poemResponse=await page.request.get('/memories/poem.json');
+ const poem=poemResponse.ok()&&poemResponse.headers()['content-type']?.includes('json')?await poemResponse.json():null;
+ const manifestResponse=await page.request.get('/memories/manifest.json');
+ const manifest=manifestResponse.ok()&&manifestResponse.headers()['content-type']?.includes('json')?await manifestResponse.json():null;
+ const chapterFor:Record<string,string>={chapter:'jungle',waterReward:'water',rainReward:'rain',festivalReward:'festival',coastReward:'coast',grandmaReward:'grandma'};
+ const reward=async()=>{
+   const scene=(await page.locator('canvas').getAttribute('data-scene'))!;
+   const chapter=chapterFor[scene];
+   await expect(page.getByRole('heading',{name:poem?.title||"Where I'm From",exact:true})).toBeVisible();
+   if(poem)await expect(page.locator('.poem-verse')).toHaveText(chapter==='grandma'?poem.full:poem.excerpts[chapter]);
+   await page.screenshot({path:testInfo.outputPath('poem-'+scene+'.png')});
+   await page.getByRole('button',{name:'Continue to family memories'}).click();
+   await expect(page.getByRole('heading',{name:'A little piece of home'})).toBeVisible();
+   if(manifest){
+     const list=manifest[chapter],gallery=page.locator('.memory-gallery');
+     for(let i=0;i<list.length;i++){
+       const item=list[i];
+       await expect(gallery.locator('.memory-count')).toHaveText('Memory '+(i+1)+' of '+list.length);
+       await expect(gallery.locator('.memory-caption')).toHaveText(item.caption);
+       if(item.type==='photo'){
+         const img=gallery.locator('img');
+         await expect(img).toHaveAttribute('src',item.src);
+         await expect.poll(()=>img.evaluate((e:HTMLImageElement)=>e.naturalWidth),{timeout:15000}).toBeGreaterThan(0);
+       }else{
+         const video=gallery.locator('video');await expect(video).toHaveAttribute('src',item.src);
+         await video.evaluate(async(e:HTMLVideoElement)=>{e.muted=true;await e.play();});
+         await expect.poll(()=>video.evaluate((e:HTMLVideoElement)=>e.currentTime),{timeout:20000}).toBeGreaterThan(.15);
+         expect(await video.evaluate((e:HTMLVideoElement)=>e.videoWidth)).toBeGreaterThan(0);
+         await video.evaluate((e:HTMLVideoElement)=>e.pause());
+       }
+       if(i+1<list.length)await gallery.getByRole('button',{name:'Next memory'}).click();
+     }
+     await expect(gallery.getByRole('button',{name:'Next memory'})).toBeDisabled();
+   }
+   await page.getByRole('button',{name:scene==='grandmaReward'?'Open the final page':'Continue by canoe'}).click();
+ };
  await walk(page,'x',165);await walk(page,'y',75);await page.keyboard.press('e');
  await button('SUN').click();await expect(page.getByText('Try again:',{exact:false}).or(page.getByText('Try again.',{exact:false}))).toBeVisible();
  for(const n of ['LEAF','SKY','SUN','SKY','SUN','LEAF','SKY','SUN','SKY','LEAF'])await button(n).click();
@@ -77,6 +112,7 @@ test('keyboard journey through all six chapters and poem rewards',async({page},t
  await walk(page,'y',208);await walk(page,'x',526);await walk(page,'y',121);await page.keyboard.press('e');await expect(page.locator('.dialogue')).toContainText('Pictures from many years');await page.screenshot({path:testInfo.outputPath('grandma-pictures.png')});
  await walk(page,'y',210);await walk(page,'x',660);await walk(page,'y',255);await page.keyboard.press('e');await expect(page.locator('.assembled-pages>div')).toHaveCount(6);await reward();
  await expect(page.getByText('YOUR TRAVEL JOURNAL · 6 / 6')).toBeVisible();await expect(page.getByRole('heading',{name:'Happy birthday, Clarita!'})).toBeVisible();await page.screenshot({path:testInfo.outputPath('birthday-finale.png')});
+ if(manifest){await button('Open the complete family album').click();await expect(page.locator('.memory-count')).toHaveText('Memory 1 of 30');await page.locator('.memory-index').getByRole('button',{name:'Memory 30:',exact:false}).click();await expect(page.locator('.memory-gallery video')).toHaveAttribute('src','memories/grandma/v04.mp4');await button('Close family album').click();}
  await button('Read the complete poem again').click();await expect(page.locator('.assembled-pages>div')).toHaveCount(6);await page.getByRole('button',{name:'Continue to family memories'}).click();await button('Return to journal').click();await expect(page.getByRole('heading',{name:'Happy birthday, Clarita!'})).toBeVisible();
  await page.getByRole('button',{name:'Return to title'}).click();await page.getByText('Revisit completed chapters').click();await page.getByRole('button',{name:'The Singing Jungle',exact:true}).click();await expect(page.locator('canvas')).toHaveAttribute('data-scene','jungle');await expect(page.getByText('Chapter replay · main progress protected')).toBeVisible();await page.getByRole('button',{name:'Exit chapter replay'}).click();await page.getByRole('button',{name:'Continue journey'}).click();await expect(page.getByRole('heading',{name:'Happy birthday, Clarita!'})).toBeVisible();
 });
