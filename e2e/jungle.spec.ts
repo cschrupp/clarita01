@@ -10,6 +10,26 @@ async function walk(page:Page,axis:'x'|'y',target:number){
  try{await expect.poll(async()=>sign*((await get())-target),{timeout:18000,intervals:[80]}).toBeGreaterThanOrEqual(-4);}
  finally{await page.keyboard.up(key);}await page.waitForTimeout(220);
 }
+// Aquatic movement has inertia; the HUD coordinates are published every 120 ms.
+ // After the normal route, check the actual settled position and make bounded keyboard-only corrections.
+async function alignWater(page:Page,x:number,y:number){
+ const canvas=page.locator('canvas');
+ const position=()=>canvas.evaluate(e=>({x:Number(e.getAttribute('data-x')),y:Number(e.getAttribute('data-y')),scene:e.getAttribute('data-scene')}));
+ await page.waitForTimeout(450);
+ let p=await position();
+ for(let attempt=0;attempt<8;attempt++){
+   if(Math.hypot(p.x-x,p.y-y)<=16)return;
+   const dx=x-p.x,dy=y-p.y;
+   const horizontal=Math.abs(dx)>=Math.abs(dy),delta=horizontal?dx:dy;
+   const key=horizontal?(delta>0?'ArrowRight':'ArrowLeft'):(delta>0?'ArrowDown':'ArrowUp');
+   await page.keyboard.down(key);
+   try{await page.waitForTimeout(Math.max(70,Math.min(220,Math.round(Math.abs(delta)*8))));}
+   finally{await page.keyboard.up(key);}
+   await page.waitForTimeout(450);
+   p=await position();
+ }
+ expect(Math.hypot(p.x-x,p.y-y),'Could not align in '+p.scene+': actual '+p.x+','+p.y+'; target '+x+','+y).toBeLessThanOrEqual(16);
+}
 test('keyboard journey through all six chapters and poem rewards',async({page},testInfo)=>{
  test.setTimeout(480000);
  await page.goto('/');await page.getByRole('button',{name:'Begin the journey'}).click();
@@ -74,16 +94,16 @@ test('keyboard journey through all six chapters and poem rewards',async({page},t
  await reward();await expect(page.locator('canvas')).toHaveAttribute('data-scene','river');
  await page.reload();await page.getByRole('button',{name:'Continue journey'}).click();await expect(page.locator('canvas')).toHaveAttribute('data-scene','river');
  await walk(page,'x',440);await page.keyboard.press('e');await expect(page.locator('canvas')).toHaveAttribute('data-scene','water');
- await walk(page,'x',105);await walk(page,'y',85);await page.keyboard.press('e');await expect(page.getByText('Pearls 1/3',{exact:true})).toBeVisible();
+ await walk(page,'x',105);await walk(page,'y',85);await alignWater(page,105,85);await page.keyboard.press('e');await expect(page.getByText('Pearls 1/3',{exact:true})).toBeVisible();
  // Swim below the ceiling rock before crossing toward the blue pencil.
- await walk(page,'y',105);await walk(page,'x',215);await walk(page,'y',85);await page.keyboard.press('e');await expect(page.getByRole('button',{name:'Blue pencil'})).toBeEnabled();
- await walk(page,'y',92);await walk(page,'x',415);await walk(page,'y',160);await page.keyboard.press('c');await expect(page.getByText('The blue color returns!',{exact:false})).toBeVisible();
- await walk(page,'y',250);await walk(page,'x',320);await page.keyboard.press('e');
+ await walk(page,'y',105);await walk(page,'x',215);await walk(page,'y',85);await alignWater(page,215,85);await page.keyboard.press('e');await expect(page.getByRole('button',{name:'Blue pencil'})).toBeEnabled();
+ await walk(page,'y',92);await walk(page,'x',415);await walk(page,'y',160);await alignWater(page,415,160);await page.keyboard.press('c');await expect(page.getByText('The blue color returns!',{exact:false})).toBeVisible();
+ await walk(page,'y',250);await walk(page,'x',320);await alignWater(page,320,250);await page.keyboard.press('e');
  await expect(page.getByRole('heading',{name:'Pearl of Flow'})).toBeVisible();await button('Turn sluice 1').click();await button('Turn sluice 2').click();await button('Turn sluice 2').click();await close();
- await walk(page,'x',415);await walk(page,'y',160);await walk(page,'x',675);await walk(page,'y',160);await page.keyboard.press('e');await expect(page.locator('.dialogue')).toContainText('Three shell carvings');await walk(page,'y',116);await walk(page,'x',795);await page.keyboard.press('e');
+ await walk(page,'x',415);await walk(page,'y',160);await walk(page,'x',675);await walk(page,'y',160);await alignWater(page,675,160);await page.keyboard.press('e');await expect(page.locator('.dialogue')).toContainText('Three shell carvings');await walk(page,'y',116);await walk(page,'x',795);await alignWater(page,795,116);await page.keyboard.press('e');
  await expect(page.getByRole('heading',{name:'Pearl of Harmony'})).toBeVisible();await button('Tune shell 1').click();await button('Tune shell 1').click();await button('Tune shell 3').click();await close();
  await expect(page.getByText('Pearls 3/3',{exact:true})).toBeVisible();
- await walk(page,'x',910);await walk(page,'y',155);await page.keyboard.press('e');await reward();
+ await walk(page,'x',910);await walk(page,'y',155);await alignWater(page,910,155);await page.keyboard.press('e');await reward();
  await expect(page.getByText('YOUR TRAVEL JOURNAL · 2 / 6')).toBeVisible();
  await page.getByRole('button',{name:'Read jungle memory'}).click();await expectPoem('jungle');await page.getByRole('button',{name:'Continue to family memories'}).click();if(manifest){await expect(page.locator('.memory-count')).toHaveText('Memory 1 of '+manifest.jungle.length);await expect(page.locator('.memory-caption')).toHaveText(manifest.jungle[0].caption);}await button('Return to journal').click();
  await walk(page,'x',905);await page.keyboard.press('e');await expect(page.locator('canvas')).toHaveAttribute('data-scene','rain');
@@ -110,8 +130,8 @@ test('keyboard journey through all six chapters and poem rewards',async({page},t
  for(let i=1;i<=3;i++)await page.getByRole('button',{name:'Lantern '+i+': beach lit'}).click();
  for(let i=1;i<=2;i++)await page.getByRole('button',{name:'Litter '+i+': clear'}).click();await close();
  await walk(page,'x',1040);await page.keyboard.press('e');await expect(page.locator('canvas')).toHaveAttribute('data-scene','ocean');
- await walk(page,'x',175);await walk(page,'y',230);await walk(page,'x',400);await page.keyboard.press('e');await expect(page.locator('.dialogue')).toContainText('sea turtle swims onward');
- await walk(page,'x',510);await walk(page,'y',100);await walk(page,'x',910);await page.keyboard.press('e');await reward();await expect(page.getByText('YOUR TRAVEL JOURNAL · 5 / 6')).toBeVisible();await walk(page,'x',905);await page.keyboard.press('e');await expect(page.locator('canvas')).toHaveAttribute('data-scene','grandma');
+ await walk(page,'x',175);await walk(page,'y',230);await walk(page,'x',400);await alignWater(page,400,230);await page.keyboard.press('e');await expect(page.locator('.dialogue')).toContainText('sea turtle swims onward');
+ await walk(page,'x',510);await walk(page,'y',100);await walk(page,'x',910);await alignWater(page,910,100);await page.keyboard.press('e');await reward();await expect(page.getByText('YOUR TRAVEL JOURNAL · 5 / 6')).toBeVisible();await walk(page,'x',905);await page.keyboard.press('e');await expect(page.locator('canvas')).toHaveAttribute('data-scene','grandma');
  await walk(page,'x',116);await walk(page,'y',96);await page.keyboard.press('e');await expect(page.locator('.dialogue')).toContainText('palm in the yard');
  await walk(page,'y',208);await walk(page,'x',526);await walk(page,'y',121);await page.keyboard.press('e');await expect(page.locator('.dialogue')).toContainText('Pictures from many years');await page.screenshot({path:testInfo.outputPath('grandma-pictures.png')});
  await walk(page,'y',210);await walk(page,'x',660);await walk(page,'y',255);await page.keyboard.press('e');await expect(page.locator('.assembled-pages>div')).toHaveCount(6);await reward();
